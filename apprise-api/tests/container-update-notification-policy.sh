@@ -93,18 +93,18 @@ printf 'CONTAINER\tIMAGE\tRUNNING_IMAGE_ID\tREMOTE_PLATFORM_DIGEST\tSTATUS\n'
 case "$(<"$FIXTURE_MODE_FILE")" in
     current)
         printf 'apprise-api\tdocker.io/caronc/apprise:latest\t%s\t%s\tcurrent\n' "$apprise_id" "$digest_a"
-        printf 'mailrise\tdocker.io/yoryan/mailrise:latest\t%s\t%s\tcurrent\n' "$mailrise_id" "$digest_b"
+        printf 'mailrise\tdocker.io/yoryan/mailrise:stable\t%s\t%s\tcurrent\n' "$mailrise_id" "$digest_b"
         printf 'UPDATE_COUNT=0\n'
         ;;
     pending-a)
         printf 'apprise-api\tdocker.io/caronc/apprise:latest\t%s\t%s\tupdate-available\n' "$apprise_id" "$digest_a"
-        printf 'mailrise\tdocker.io/yoryan/mailrise:latest\t%s\t%s\tcurrent\n' "$mailrise_id" "$digest_b"
+        printf 'mailrise\tdocker.io/yoryan/mailrise:stable\t%s\t%s\tcurrent\n' "$mailrise_id" "$digest_b"
         printf 'UPDATE_COUNT=1\n'
         exit 10
         ;;
     pending-b)
         printf 'apprise-api\tdocker.io/caronc/apprise:latest\t%s\t%s\tupdate-available\n' "$apprise_id" "$digest_b"
-        printf 'mailrise\tdocker.io/yoryan/mailrise:latest\t%s\t%s\tcurrent\n' "$mailrise_id" "$digest_b"
+        printf 'mailrise\tdocker.io/yoryan/mailrise:stable\t%s\t%s\tcurrent\n' "$mailrise_id" "$digest_b"
         printf 'UPDATE_COUNT=1\n'
         exit 10
         ;;

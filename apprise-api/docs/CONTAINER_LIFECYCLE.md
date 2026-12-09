@@ -5,17 +5,19 @@ Mailrise containers. Use Podman to inspect images and containers, but do not
 run `podman restart`, `podman stop`, or `podman rm` against a container owned by
 these services.
 
+After a weekly alert, run `apprise-upgrade` on WSL. See [workstation setup, approval and receipts](CONTAINER_UPDATES.md#upgrade-from-wsl).
+
 ## J1-SVMF baseline
 
 Read-only inspection on September 2, 2026 found both services active and
 enabled under rootful Podman 4.3.1:
 
-- Apprise API runs image ID `a5c9c73c34f2...`. Registry ARM64 digest
+- Apprise API ran image ID `a5c9c73c34f2...`. Registry ARM64 digest
   `sha256:2ca897b667ebb76c467f5585dc7eb5fc2cb37a8189ed3208b41a52fa8f89dd55`
-  is current.
-- Mailrise runs image ID `be669e7e5004...`. Registry ARM64 digest
+  was current at inspection.
+- Mailrise ran image ID `be669e7e5004...`. Registry ARM64 digest
   `sha256:203cb830a666ee3d0afb1721144d66577467eeb9d821ca2074beffa31766dbc9`
-  is current.
+  was current at inspection.
 
 The registry digest is architecture-specific. Do not compare image creation
 dates or the text `latest`; neither proves that the running ARM64 image matches
@@ -35,6 +37,7 @@ sudo /usr/local/libexec/apprise-api/check-container-updates.sh
 ./scripts/check-container-updates.sh
 ```
 
+The weekly check follows Apprise API’s `latest` and Mailrise’s `stable` registry tag.
 The script uses `podman manifest inspect` to read the registry manifest list,
 selects exactly one host-architecture digest, and checks whether that digest is
 among the running image's local repository digests. It does not pull an image,
@@ -44,10 +47,8 @@ Exit status `0` means both images are current. Exit status `10` means at least
 one update is available. Any other nonzero status means the comparison could
 not be completed safely.
 
-Run this check weekly and before a maintenance window. A pending digest is only
-a candidate: review the corresponding
-[Apprise API](https://github.com/caronc/apprise-api) or
-[Mailrise](https://github.com/YoRyan/mailrise) changes before authorizing it.
+The timer runs this comparison weekly. The WSL launcher repeats it during release
+review and checks for changes after approval.
 
 The comparator takes a shared lock at
 `/run/lock/apprise-container-lifecycle.lock`. The controlled updater takes the
@@ -297,57 +298,27 @@ Disabling the timer does not affect `apprise-api` or `mailrise`.
 
 ## Controlled rootful update
 
-Use the concise [container update runbook](CONTAINER_UPDATES.md) for the
-repeatable Apprise-only, Mailrise-only, and combined procedures. The dated
-digests below are accepted-live history and must not be reused as current
-update inputs.
+The [WSL upgrade runbook](CONTAINER_UPDATES.md#upgrade-from-wsl) covers release
+selection, approval, receipts and local pin updates. The launcher verifies the
+installed helper checksums and runs a read-only preflight. On approval, the
+updater takes the exclusive lifecycle lock and checks the reviewed predecessor
+image IDs, platform digests, service health and unused backup path again.
 
-The production updater accepts only exact `sha256:` platform digests printed by
-the comparator. It never accepts `latest` as an update input.
+The updater pulls the selected images by digest while both services are online.
+It records both prior image IDs, stops the stack through systemd, copies
+`/var/lib/apprise` and `/etc/mailrise.conf`, and compares the copies with their
+stopped sources. It moves the selected local tags and starts Apprise API before
+Mailrise. Acceptance requires the expected running images, a healthy Apprise
+HTTP endpoint and the published Mailrise port.
 
-Use a new, descriptive backup path for every operation. This example updates
-only Apprise API because the observed Mailrise digest is already current:
-
-```bash
-sudo /usr/local/libexec/apprise-api/update-rootful-systemd-containers.sh \
-  --preflight-only \
-  --backup-dir /var/backups/apprise-container-update/2026-09-02-apprise \
-  --apprise-digest sha256:2ca897b667ebb76c467f5585dc7eb5fc2cb37a8189ed3208b41a52fa8f89dd55
-
-sudo /usr/local/libexec/apprise-api/update-rootful-systemd-containers.sh \
-  --backup-dir /var/backups/apprise-container-update/2026-09-02-apprise \
-  --apprise-digest sha256:2ca897b667ebb76c467f5585dc7eb5fc2cb37a8189ed3208b41a52fa8f89dd55
-```
-
-To update both images in one maintenance transaction, add
-`--mailrise-digest sha256:REVIEWED_ARM64_DIGEST`.
-
-The updater:
-
-1. requires root, active and enabled services, running containers, safe
-   persistent paths, and passing pre-update health checks;
-2. pulls candidates by their exact repository and platform digest while the
-   current services remain online;
-3. records both prior image IDs in a new root-only backup directory;
-4. stops Mailrise and then Apprise API through systemd;
-5. snapshots `/var/lib/apprise` and `/etc/mailrise.conf` while stopped;
-6. moves only the requested local `latest` tags to the reviewed images;
-7. starts Apprise API and then Mailrise; and
-8. requires Apprise HTTP health, both container states, the Mailrise published
-   port, and exact running image IDs.
-
-It holds the exclusive lifecycle lock from preflight through acceptance or
-rollback. A running notification comparison finishes first; a new comparison
-waits until the update transaction releases the lock.
-
-`--preflight-only` validates the services, containers, persistent paths,
-candidate registry digest, health, and unused backup path without pulling an
-image or changing the host.
+If an operation fails after shutdown begins, the updater attempts to recover
+both prior images. When a verified snapshot exists, it preserves the failed
+Apprise data and restores the snapshot. Exit `125` requires manual intervention.
 
 ### Accepted J1-SVMF update
 
-On September 2, 2026, J1-SVMF accepted the Apprise API ARM64 digest shown
-above. The resulting image ID is
+On September 2, 2026, J1-SVMF accepted the Apprise API ARM64 digest in the
+[J1-SVMF baseline](#j1-svmf-baseline). The resulting image ID is
 `a5c9c73c34f2cea5d2c86a5542d2d438709966f0635935296133276fa94a503c`.
 Mailrise retained image ID
 `be669e7e50040fd26b2b4d7740e87fabe5c0b73d81c949725d6442d323f0bf2d`.
@@ -372,32 +343,12 @@ read-only validation found both services active and enabled, HTTP status `OK`,
 Mailrise port `8025` published, both containers running, and comparator
 `UPDATE_COUNT=0`.
 
-The scheduled notification state still records `pending` because the recovery
-notification service has not been invoked since this update. Starting
-`apprise-container-update-check.service` would send and persist that recovery;
-that notification-producing action remains a separate operation.
+At the September 7 acceptance check the scheduled notification state was still
+`pending`. The next scheduled check reconciles pending state after a release.
 
-If an error occurs after shutdown begins, the updater stops both services,
-preserves candidate-mutated Apprise data, restores the stopped-state snapshot,
-retags both prior image IDs, restarts both services, and requires rollback
-health. It exits `125` when it cannot prove recovery.
-
-After acceptance, independently verify:
-
-```bash
-sudo systemctl is-active apprise-api mailrise
-sudo systemctl is-enabled apprise-api mailrise
-curl -fsS http://127.0.0.1:8000/status
-sudo podman inspect apprise-api mailrise \
-  --format '{{.Name}} {{.Image}} {{.State.Status}}'
-sudo podman port mailrise 8025/tcp
-sudo journalctl -u apprise-api -u mailrise --since '10 minutes ago' --no-pager
-sudo /usr/local/libexec/apprise-api/check-container-updates.sh
-```
-
-Retain the transaction backup and prior images until the selected observation
-period has passed. Do not run broad image cleanup or `podman system prune -a`
-during that window.
+On December 8, 2026, the workstation workflow was used to upgrade Mailrise to
+1.4.0. The updater verified the backup and both services passed their checks.
+See the [production acceptance record](../../changes/2026-12-08-notification-upgrade/RESULT.md#mailrise-production-acceptance).
 
 ## Lifecycle commands
 

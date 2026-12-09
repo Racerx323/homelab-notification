@@ -1,244 +1,57 @@
 # Container Update Runbook
 
-Use this runbook to update the rootful systemd-managed Apprise API and Mailrise
-containers on J1-SVMF. This is a two-host procedure:
+Use the WSL workstation to upgrade Apprise API and Mailrise on J1-SVMF.
 
-- Use the WSL operator workstation to review repository changes and release
-  notes.
-- Run every Podman, systemd, comparator, preflight, update, and validation
-  command on `svmf.local.theama.co`.
+## Upgrade from WSL
 
-The production host uses reviewed lifecycle helpers installed under
-`/usr/local/libexec/apprise-api`; it does not need a repository checkout.
-Fresh hosts receive these helpers from `install-apprise-podman.sh --production`.
-Existing deployments may require the separately reviewed lifecycle retrofit
-documented in the production lifecycle guide.
-
-> [!IMPORTANT]
-> Every image digest is a point-in-time input. Always run the comparator again
-> immediately before an update. Never copy an old digest from accepted-live
-> history.
-
-## Understand the SHA-256 values
-
-| Value | Purpose | Update argument? |
-| ----- | ------- | ---------------- |
-| Deployment bundle SHA-256 | Identifies reviewed scripts or units | No |
-| Running image ID | Identifies the currently deployed local image | No |
-| Registry platform digest | Identifies the exact candidate image | Yes |
-
-The updater accepts only current, exact platform digests in the form
-`sha256:` followed by 64 lowercase hexadecimal characters. It does not accept
-an image tag or manifest-list digest.
-
-## Before every update
-
-1. From the WSL operator workstation, open an interactive session on the
-   production host using its confirmed administrative account:
-
-   ```bash
-   ssh pi@svmf.local.theama.co
-   ```
-
-2. On J1-SVMF, confirm the host and required reviewed helpers before inspecting
-   production. The loop prints one result for each helper; unlike a bare
-   `test -x` command, it does not rely on an invisible exit status:
-
-   ```bash
-   hostname --fqdn
-
-   for helper in \
-     /usr/local/libexec/apprise-api/check-container-updates.sh \
-     /usr/local/libexec/apprise-api/update-rootful-systemd-containers.sh
-   do
-     if sudo test -x "$helper"; then
-       printf 'PASS: installed and executable: %s\n' "$helper"
-     else
-       printf 'FAIL: missing or not executable: %s\n' "$helper" >&2
-     fi
-   done
-   ```
-
-   Require the hostname to identify `svmf.local.theama.co` and require two
-   `PASS` lines. Any `FAIL` means stop. Installing or replacing a helper is a
-   separate, reviewed host deployment; it is not part of the container update
-   transaction. Use the [production lifecycle installation procedure](CONTAINER_LIFECYCLE.md#install-the-timer)
-   to establish the complete helper set before continuing.
-
-   Record ownership, mode, and checksum evidence:
-
-   ```bash
-   sudo stat -c '%a %U:%G %n' \
-     /usr/local/libexec/apprise-api/check-container-updates.sh \
-     /usr/local/libexec/apprise-api/update-rootful-systemd-containers.sh
-   sudo sha256sum \
-     /usr/local/libexec/apprise-api/check-container-updates.sh \
-     /usr/local/libexec/apprise-api/update-rootful-systemd-containers.sh
-   ```
-
-   Require `755 root:root` for both files. Compare each checksum with its
-   reviewed deployment artifact; an unexpected checksum means stop.
-
-3. Still on J1-SVMF, compare the running images with the registry:
-
-   ```bash
-   sudo /usr/local/libexec/apprise-api/check-container-updates.sh
-   ```
-
-   Exit `0` means both images are current. Exit `10` means one or more updates
-   are available. Any other nonzero exit means stop and diagnose the check.
-
-4. Copy the `REMOTE_PLATFORM_DIGEST` only for each row marked
-   `update-available`.
-
-5. On the WSL operator workstation, review the corresponding upstream release
-   notes and image provenance. Return to the existing J1-SVMF session only
-   after accepting the candidate digest.
-
-6. On J1-SVMF, choose a new backup directory that does not already exist. Use
-   the date and affected applications in its name.
-
-The preflight and update commands use the same backup path. Preflight verifies
-that the path is unused but does not create it.
-
-## Scenario 1: update Apprise API only
-
-Set the digest printed for `apprise-api` and a new backup path:
+After the weekly alert, run this command from any directory in an interactive WSL terminal:
 
 ```bash
-APPRISE_DIGEST='sha256:PASTE_CURRENT_REVIEWED_APPRISE_DIGEST'
-APPRISE_BACKUP='/var/backups/apprise-container-update/YYYY-MM-DD-apprise'
+apprise-upgrade
 ```
 
-Run the non-mutating preflight:
+If both images are current, the command exits before prompting. Otherwise it reviews the pending images together. Use `apprise-upgrade apprise-api` or
+`apprise-upgrade mailrise` to select one service. Both services briefly stop while
+the updater snapshots the stack and restarts it in dependency order.
+
+Review the running version, proposed stable release, release notes, ARM64 digest,
+host and backup directory. Older images without a version label can appear by image ID.
+Press **Enter** to cancel or **y** to approve once. Keep WSL connected until the
+receipt reports the outcome. A changed candidate or predecessor requires a fresh review.
+
+Apprise candidates must match the published stable release version and Git commit.
+The weekly checker and apply preflight both read Mailrise’s upstream `stable` tag.
+The workstation also checks its ARM64 digest against the highest numeric release tag.
+The systemd unit uses its existing local tag with pulling disabled. Moving a host from
+a development build to the published release requires the same interactive approval.
+
+### One-time setup
+
+WSL needs Python 3, Skopeo and noninteractive SSH access as `pi` using the verified
+host key. The host needs noninteractive sudo for the lifecycle helpers and read-only
+image/version checks. The launcher verifies both installed helper checksums against this
+checkout before use. For a new host or a helper checksum mismatch, follow the
+[host helper installation procedure](CONTAINER_LIFECYCLE.md#install-the-timer).
+
+From the notification repository root, install the command on the WSL PATH:
 
 ```bash
-sudo /usr/local/libexec/apprise-api/update-rootful-systemd-containers.sh \
-  --preflight-only \
-  --backup-dir "$APPRISE_BACKUP" \
-  --apprise-digest "$APPRISE_DIGEST"
+mkdir -p ~/.local/bin
+ln -s "$PWD/apprise-api/scripts/apprise-upgrade" ~/.local/bin/apprise-upgrade
 ```
 
-If preflight succeeds, run the update with the identical digest and path:
+### Read the result
 
-```bash
-sudo /usr/local/libexec/apprise-api/update-rootful-systemd-containers.sh \
-  --backup-dir "$APPRISE_BACKUP" \
-  --apprise-digest "$APPRISE_DIGEST"
-```
-
-Do not add `--mailrise-digest` when Mailrise is not being updated.
-
-## Scenario 2: update Mailrise only
-
-Set the digest printed for `mailrise` and a new backup path:
-
-```bash
-MAILRISE_DIGEST='sha256:PASTE_CURRENT_REVIEWED_MAILRISE_DIGEST'
-MAILRISE_BACKUP='/var/backups/apprise-container-update/YYYY-MM-DD-mailrise'
-```
-
-Run the non-mutating preflight:
-
-```bash
-sudo /usr/local/libexec/apprise-api/update-rootful-systemd-containers.sh \
-  --preflight-only \
-  --backup-dir "$MAILRISE_BACKUP" \
-  --mailrise-digest "$MAILRISE_DIGEST"
-```
-
-If preflight succeeds, run the update with the identical digest and path:
-
-```bash
-sudo /usr/local/libexec/apprise-api/update-rootful-systemd-containers.sh \
-  --backup-dir "$MAILRISE_BACKUP" \
-  --mailrise-digest "$MAILRISE_DIGEST"
-```
-
-Do not add `--apprise-digest` when Apprise API is not being updated.
-
-## Scenario 3: update both containers
-
-When both rows are marked `update-available`, review both candidates and update
-them in one transaction:
-
-```bash
-APPRISE_DIGEST='sha256:PASTE_CURRENT_REVIEWED_APPRISE_DIGEST'
-MAILRISE_DIGEST='sha256:PASTE_CURRENT_REVIEWED_MAILRISE_DIGEST'
-STACK_BACKUP='/var/backups/apprise-container-update/YYYY-MM-DD-apprise-mailrise'
-```
-
-Run the non-mutating preflight:
-
-```bash
-sudo /usr/local/libexec/apprise-api/update-rootful-systemd-containers.sh \
-  --preflight-only \
-  --backup-dir "$STACK_BACKUP" \
-  --apprise-digest "$APPRISE_DIGEST" \
-  --mailrise-digest "$MAILRISE_DIGEST"
-```
-
-If preflight succeeds, run the combined update:
-
-```bash
-sudo /usr/local/libexec/apprise-api/update-rootful-systemd-containers.sh \
-  --backup-dir "$STACK_BACKUP" \
-  --apprise-digest "$APPRISE_DIGEST" \
-  --mailrise-digest "$MAILRISE_DIGEST"
-```
-
-The combined operation creates one stopped-state snapshot and one rollback
-boundary for both images.
-
-## What the updater changes
-
-The updater pulls only the requested repository-and-digest references. It then
-stops Mailrise followed by Apprise API, snapshots application data and
-configuration, moves only the requested local tags, and starts Apprise API
-followed by Mailrise.
-
-Both services are briefly stopped and restarted even when only one image is
-updated. This preserves dependency order and verifies the two-service stack as
-one production unit.
-
-An error after mutation begins triggers automatic rollback to both prior image
-IDs and the stopped-state Apprise snapshot. Exit `125` means rollback could not
-be proven and requires manual intervention. Do not delete the backup or prior
-images during the observation period.
-
-## Validate every accepted update
-
-```bash
-sudo systemctl is-active apprise-api mailrise
-sudo systemctl is-enabled apprise-api mailrise
-curl -fsS http://127.0.0.1:8000/status
-sudo podman inspect apprise-api mailrise \
-  --format '{{.Name}} {{.Image}} {{.State.Status}}'
-sudo podman port mailrise 8025/tcp
-sudo journalctl -u apprise-api -u mailrise --since '10 minutes ago' --no-pager
-sudo /usr/local/libexec/apprise-api/check-container-updates.sh
-```
-
-The final comparator must exit `0`. Reconcile the scheduled notification state
-and send the recovery notification:
-
-```bash
-sudo systemctl start apprise-container-update-check.service
-sudo systemctl show apprise-container-update-check.service \
-  --property=Result,ExecMainStatus
-```
-
-Require `Result=success` and `ExecMainStatus=0`. Retain the transaction backup
-and prior images until the selected observation period has passed.
-
-After accepting an image change, update its platform digest in
-[`configs/svmf-production.env`](../configs/svmf-production.env) and commit that
-desired-state change with the lifecycle evidence. This keeps a future
-fresh-host installation aligned with the accepted production images. Do not
-change the other application's digest when it was not updated.
-
-## Related documentation
-
-- [Production container lifecycle](CONTAINER_LIFECYCLE.md)
-- [Installation guide](INSTALLATION.md)
-- [Troubleshooting guide](TROUBLESHOOTING.md)
+The launcher prints its private receipt path under `.local-evidence/notification-upgrades`
+at startup. Acceptance confirms both running image IDs, the Apprise HTTP status endpoint,
+the Mailrise port mapping, and a stopped-state snapshot on svmf whose file contents
+matched their sources. Keep the backup and prior images through the observation period.
+If SSH disconnects during apply, inspect the host, backup and receipt before another attempt.
+A `ROLLBACK_OK` result confirms the prior images and service health. If recovery is
+unconfirmed or the updater exits `125`, inspect the private `apply.log` beside the
+receipt and the service journals on J1-SVMF before another attempt.
+The weekly timer reconciles its notification state on its next run. After acceptance,
+the launcher writes each upgraded service’s reviewed digest to the local
+[production configuration](../configs/svmf-production.env) and records closeout in the receipt. Review the
+working-tree diff before committing. If the receipt reports pending pin reconciliation,
+use its accepted candidate digests to resolve the local file. The release has already succeeded.

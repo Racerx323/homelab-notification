@@ -27,6 +27,8 @@ mutation_started=0
 snapshot_ready=0
 rollback_running=0
 preflight_only=0
+expected_apprise_id=''
+expected_mailrise_id=''
 
 fail() {
     printf 'FAIL: %s\n' "$1" >&2
@@ -38,7 +40,7 @@ usage() {
 Usage: update-rootful-systemd-containers.sh \
   --backup-dir /var/backups/apprise-container-update/CHANGE_ID \
   [--apprise-digest sha256:HEX] [--mailrise-digest sha256:HEX] \
-  [--preflight-only]
+  [--expected-apprise-id IMAGE_ID --expected-mailrise-id IMAGE_ID] [--preflight-only]
 
 At least one exact platform digest is required. Obtain reviewed digests from
 check-container-updates.sh; do not pass a tag or manifest-list digest.
@@ -57,10 +59,12 @@ candidate_is_current() {
     local checked_tag="$1"
     local checked_digest="$2"
     local manifest_json
+    local host_arch
 
     manifest_json="$(podman manifest inspect "$checked_tag")" || return 1
-    jq -e --arg digest "$checked_digest" \
-        'any(.manifests[]?; .digest == $digest)' <<<"$manifest_json" >/dev/null
+    host_arch="$(podman info --format '{{.Host.Arch}}')" || return 1
+    jq -e --arg digest "$checked_digest" --arg arch "$host_arch" \
+        '[.manifests[]? | select(.platform.os == "linux" and .platform.architecture == $arch) | .digest] == [$digest]' <<<"$manifest_json" >/dev/null
 }
 
 apprise_healthy() {
@@ -103,11 +107,11 @@ rollback() {
 
     [[ $rollback_running -eq 0 ]] || exit "$original_status"
     rollback_running=1
-    trap - ERR
+    trap 'printf "%s\n" "MANUAL_INTERVENTION_REQUIRED: recovery command failed" >&2; exit 125' ERR
     [[ $mutation_started -eq 1 ]] || exit "$original_status"
     printf 'ROLLBACK: restoring prior images and persistent Apprise state\n' >&2
 
-    systemctl stop "$mailrise_service" "$apprise_service" || true
+    systemctl stop "$mailrise_service" "$apprise_service"
     if [[ $snapshot_ready -eq 1 ]]; then
         restore_apprise_data
     fi
@@ -119,7 +123,8 @@ rollback() {
     if wait_for_services &&
         [[ $(container_image_id "$apprise_container") == "$prior_apprise_image_id" ]] &&
         [[ $(container_image_id "$mailrise_container") == "$prior_mailrise_image_id" ]]; then
-        printf 'ROLLBACK_OK: prior images and data restored from %s\n' "$transaction_backup_dir" >&2
+        printf 'ROLLBACK_OK: prior image IDs and service health verified; snapshot_restored=%s backup=%s\n' \
+            "$snapshot_ready" "$transaction_backup_dir" >&2
         exit "$original_status"
     fi
     printf 'MANUAL_INTERVENTION_REQUIRED: rollback acceptance failed\n' >&2
@@ -143,6 +148,14 @@ while (($# > 0)); do
             transaction_backup_dir="$2"
             shift 2
             ;;
+        --expected-apprise-id)
+            expected_apprise_id="${2:?missing expected Apprise ID}"
+            shift 2
+            ;;
+        --expected-mailrise-id)
+            expected_mailrise_id="${2:?missing expected Mailrise ID}"
+            shift 2
+            ;;
         --preflight-only)
             preflight_only=1
             shift
@@ -161,7 +174,7 @@ done
 [[ $EUID -eq 0 ]] || fail 'must run as root for the rootful production deployment'
 [[ -n $candidate_apprise_digest || -n $candidate_mailrise_digest ]] ||
     fail 'at least one candidate digest is required'
-[[ -n $transaction_backup_dir && $transaction_backup_dir == /var/backups/apprise-container-update/* ]] ||
+[[ $transaction_backup_dir =~ ^/var/backups/apprise-container-update/[[:alnum:]][[:alnum:]._-]*$ ]] ||
     fail 'backup directory must be an unused child of /var/backups/apprise-container-update'
 [[ ! -e $transaction_backup_dir && ! -L $transaction_backup_dir ]] || fail 'backup directory already exists'
 for checked_digest in "$candidate_apprise_digest" "$candidate_mailrise_digest"; do
@@ -169,12 +182,13 @@ for checked_digest in "$candidate_apprise_digest" "$candidate_mailrise_digest"; 
         fail "invalid candidate digest: $checked_digest"
 done
 
-for required_command in cp curl flock grep install jq mv podman sleep systemctl; do
+for required_command in cmp cp curl diff flock grep install jq mkdir mv podman sleep systemctl; do
     command -v "$required_command" >/dev/null || fail "required command not found: $required_command"
 done
 
 exec 9>"$lifecycle_lock_file"
 flock --exclusive 9
+[[ ! -e $transaction_backup_dir && ! -L $transaction_backup_dir ]] || fail 'backup directory already consumed'
 
 for checked_service in "$apprise_service" "$mailrise_service"; do
     systemctl is-active --quiet "$checked_service" || fail "service is not active: $checked_service"
@@ -198,6 +212,11 @@ prior_apprise_image_id="$(container_image_id "$apprise_container")"
 prior_mailrise_image_id="$(container_image_id "$mailrise_container")"
 [[ $prior_apprise_image_id =~ ^[0-9a-f]{64}$ ]] || fail 'Apprise API has an invalid prior image ID'
 [[ $prior_mailrise_image_id =~ ^[0-9a-f]{64}$ ]] || fail 'Mailrise has an invalid prior image ID'
+if [[ -n $expected_apprise_id || -n $expected_mailrise_id ]]; then
+    [[ $expected_apprise_id == "$prior_apprise_image_id" && $expected_mailrise_id == "$prior_mailrise_image_id" ]] ||
+        fail 'running stack changed after review'
+    [[ $(podman info --format '{{.Host.Arch}}') == arm64 ]] || fail 'reviewed stack requires ARM64'
+fi
 candidate_apprise_image_id="$prior_apprise_image_id"
 candidate_mailrise_image_id="$prior_mailrise_image_id"
 
@@ -208,7 +227,7 @@ if [[ -n $candidate_apprise_digest ]]; then
 fi
 if [[ -n $candidate_mailrise_digest ]]; then
     candidate_mailrise_ref="$mailrise_repository@$candidate_mailrise_digest"
-    candidate_is_current "$mailrise_tag" "$candidate_mailrise_digest" ||
+    candidate_is_current "$mailrise_repository:stable" "$candidate_mailrise_digest" ||
         fail 'Mailrise candidate is no longer in the current registry manifest'
 fi
 if [[ $preflight_only -eq 1 ]]; then
@@ -216,6 +235,9 @@ if [[ $preflight_only -eq 1 ]]; then
         "$prior_apprise_image_id" "$prior_mailrise_image_id" "$transaction_backup_dir"
     exit 0
 fi
+
+install -d -m 0700 -- "$(dirname -- "$transaction_backup_dir")"
+mkdir -m 0700 -- "$transaction_backup_dir"
 
 if [[ -n $candidate_apprise_digest ]]; then
     podman pull "$candidate_apprise_ref"
@@ -226,7 +248,6 @@ if [[ -n $candidate_mailrise_digest ]]; then
     candidate_mailrise_image_id="$(image_id "$candidate_mailrise_ref")"
 fi
 
-install -d -m 0700 -- "$transaction_backup_dir"
 printf '%s\n' "$prior_apprise_image_id" >"$transaction_backup_dir/prior-apprise-image-id"
 printf '%s\n' "$prior_mailrise_image_id" >"$transaction_backup_dir/prior-mailrise-image-id"
 printf '%s\n' "${candidate_apprise_digest:-unchanged}" >"$transaction_backup_dir/candidate-apprise-digest"
@@ -237,7 +258,10 @@ mutation_started=1
 systemctl stop "$mailrise_service" "$apprise_service"
 cp -a -- "$apprise_data_path" "$transaction_backup_dir/apprise-data.snapshot"
 cp -a -- "$mailrise_config_path" "$transaction_backup_dir/mailrise.conf.snapshot"
+diff --brief --recursive --no-dereference -- "$apprise_data_path" "$transaction_backup_dir/apprise-data.snapshot" >/dev/null
+cmp --silent -- "$mailrise_config_path" "$transaction_backup_dir/mailrise.conf.snapshot"
 snapshot_ready=1
+printf 'BACKUP_VERIFIED: %s\n' "$transaction_backup_dir"
 
 if [[ -n $candidate_apprise_digest ]]; then
     podman tag "$candidate_apprise_image_id" "$apprise_tag"

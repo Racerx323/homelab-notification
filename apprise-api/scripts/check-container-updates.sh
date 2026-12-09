@@ -5,7 +5,7 @@ set -Eeuo pipefail
 readonly apprise_container='apprise-api'
 readonly apprise_image='docker.io/caronc/apprise:latest'
 readonly mailrise_container='mailrise'
-readonly mailrise_image='docker.io/yoryan/mailrise:latest'
+readonly mailrise_image='docker.io/yoryan/mailrise:stable'
 
 if [[ $EUID -eq 0 ]]; then
     lifecycle_lock_file="${CONTAINER_LIFECYCLE_LOCK_FILE:-/run/lock/apprise-container-lifecycle.lock}"

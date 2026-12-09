@@ -53,7 +53,7 @@ require_fixed 'sha256:[0-9a-f]{64}' "$updater"
 require_fixed 'trap rollback ERR' "$updater"
 require_fixed '--preflight-only' "$updater"
 require_fixed 'candidate_is_current' "$updater"
-require_fixed "any(.manifests[]?; .digest == \$digest)" "$updater"
+require_fixed ".platform.architecture == \$arch" "$updater"
 require_fixed "systemctl stop \"\$mailrise_service\" \"\$apprise_service\"" "$updater"
 require_fixed 'apprise-data.snapshot' "$updater"
 require_fixed "podman tag \"\$prior_apprise_image_id\" \"\$apprise_tag\"" "$updater"
@@ -76,44 +76,28 @@ require_fixed 'b43c899023108a1b3e4543e9bdb24d109ecf21c001bd6ed3f849226382948191'
 require_fixed 'c26da7332468a629160b4bfa71d638bf14c6207e77c0f87060931efb751f10de' "$lifecycle_doc"
 require_fixed '039aa271078c8c8502c993eb1e4513ae299de6958016fddb46d5d4bff767fe61' "$lifecycle_doc"
 require_fixed 'UPDATE_COUNT=0' "$lifecycle_doc"
-require_fixed "scheduled notification state still records \`pending\`" "$lifecycle_doc"
 require_fixed 'Container update check successful' "$lifecycle_doc"
 require_fixed '/home/aaron/code/homelab-notification/apprise-api/docs/CONTAINER_LIFECYCLE.md' "$lifecycle_doc"
 require_fixed '4842a82a61145122c37637ca3bc953dcf04e240c6ff7b4140b33fc81a68cf12c' "$lifecycle_doc"
-require_fixed 'Scenario 1: update Apprise API only' "$update_doc"
-require_fixed 'Scenario 2: update Mailrise only' "$update_doc"
-require_fixed 'Scenario 3: update both containers' "$update_doc"
-require_fixed 'ssh pi@svmf.local.theama.co' "$update_doc"
-require_fixed 'Run every Podman, systemd, comparator, preflight, update, and validation' "$update_doc"
-require_fixed '/usr/local/libexec/apprise-api/check-container-updates.sh' "$update_doc"
-require_fixed '/usr/local/libexec/apprise-api/update-rootful-systemd-containers.sh' "$update_doc"
-require_fixed "printf 'PASS: installed and executable: %s\\n'" "$update_doc"
-require_fixed "printf 'FAIL: missing or not executable: %s\\n'" "$update_doc"
-require_fixed "sudo stat -c '%a %U:%G %n'" "$update_doc"
-require_fixed 'sudo sha256sum' "$update_doc"
-require_fixed "Require \`755 root:root\` for both files" "$update_doc"
-require_fixed "--apprise-digest \"\$APPRISE_DIGEST\"" "$update_doc"
-require_fixed "--mailrise-digest \"\$MAILRISE_DIGEST\"" "$update_doc"
-require_fixed "--backup-dir \"\$STACK_BACKUP\"" "$update_doc"
-require_fixed $'The final comparator must exit `0`' "$update_doc"
+require_fixed 'apprise-upgrade apprise-api' "$update_doc"
+require_fixed 'apprise-upgrade mailrise' "$update_doc"
+require_fixed 'Press **Enter** to cancel or **y** to approve once.' "$update_doc"
+require_fixed 'configs/svmf-production.env' "$update_doc"
+if grep -Eq -- '--(backup-dir|apprise-digest|mailrise-digest|preflight-only)' "$update_doc" "$lifecycle_doc"; then
+    fail 'release runbooks must use the workstation launcher for image upgrades'
+fi
 require_fixed 'your_apprise_config_key' "$mailrise_config_example"
 require_fixed '../configs/mailrise.conf.example' "$config_doc"
-require_fixed 'APPRISE_PLATFORM_DIGEST=sha256:987dc8724b9e03c50689c52f8eac3f0fe45a78bad650b62637dbe1e575068b03' \
-    "$production_config"
-require_fixed 'MAILRISE_PLATFORM_DIGEST=sha256:203cb830a666ee3d0afb1721144d66577467eeb9d821ca2074beffa31766dbc9' \
-    "$production_config"
+for pin_key in APPRISE_PLATFORM_DIGEST MAILRISE_PLATFORM_DIGEST; do
+    if [[ $(grep -c "^$pin_key=" "$production_config") != 1 ]] ||
+        ! grep -Eq "^$pin_key=sha256:[0-9a-f]{64}$" "$production_config"; then
+        fail "expected one valid $pin_key in production config"
+    fi
+done
 require_fixed 'MAILRISE_APPRISE_CONFIG_KEY=apprise' "$production_config"
 require_fixed 'APPRISE_USER=1000:1000' "$production_config"
 require_fixed 'TZ=America/Chicago' "$production_config"
 require_fixed 'MAILRISE_CONFIG_NAME=notify' "$production_config"
-
-if grep -Fq 'sudo ./scripts/' "$update_doc"; then
-    fail 'rootful update runbook executes a repository helper without an explicit target-host path'
-fi
-
-if grep -Eq '^[[:space:]]*sudo test -x /usr/local/libexec/apprise-api/' "$update_doc"; then
-    fail 'rootful update runbook contains a silent standalone helper check'
-fi
 
 if grep -Eq 'podman pull [^"$]*:latest' "$updater"; then
     fail 'controlled updater pulls a moving latest tag'
@@ -150,7 +134,7 @@ case "${1:-}:${2:-}" in
             docker.io/caronc/apprise:latest)
                 printf '{"manifests":[{"digest":"%s","platform":{"architecture":"arm64"}}]}\n' "$apprise_digest"
                 ;;
-            docker.io/yoryan/mailrise:latest)
+            docker.io/yoryan/mailrise:stable)
                 printf '{"manifests":[{"digest":"%s","platform":{"architecture":"arm64"}}]}\n' "$mailrise_digest"
                 ;;
             *) exit 1 ;;
@@ -184,7 +168,7 @@ comparison_output="$(PATH="$fixture_bin:/usr/bin:/bin" \
 [[ $comparison_status -eq 10 ]] || fail "pending comparison returned $comparison_status"
 grep -Fq $'apprise-api\tdocker.io/caronc/apprise:latest\tcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\tsha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\tupdate-available' \
     <<<"$comparison_output" || fail 'pending Apprise result was not reported'
-grep -Fq $'mailrise\tdocker.io/yoryan/mailrise:latest\tdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\tsha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\tcurrent' \
+grep -Fq $'mailrise\tdocker.io/yoryan/mailrise:stable\tdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\tsha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\tcurrent' \
     <<<"$comparison_output" || fail 'current Mailrise result was not reported'
 
 comparison_status=0

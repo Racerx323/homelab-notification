@@ -1,0 +1,270 @@
+#!/usr/bin/python3 -I
+"""Review and upgrade the notification stack on svmf from WSL."""
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import sys
+import tempfile
+from urllib.request import urlopen
+
+HERE = Path(__file__).resolve().parent
+HOST = "svmf.local.theama.co"
+LIB = "/usr/local/libexec/apprise-api/"
+CHECK = LIB + "check-container-updates.sh"
+APPLY = LIB + "update-rootful-systemd-containers.sh"
+IMAGES = {"apprise-api": "docker.io/caronc/apprise", "mailrise": "docker.io/yoryan/mailrise"}
+DIGEST = r"sha256:[0-9a-f]{64}"
+VERSION = r"[0-9]+\.[0-9]+\.[0-9]+"
+CONFIG = HERE.parent / "configs/svmf-production.env"
+PIN_KEYS = {"apprise-api": "APPRISE_PLATFORM_DIGEST", "mailrise": "MAILRISE_PLATFORM_DIGEST"}
+EVIDENCE = HERE.parents[2] / ".local-evidence" / "notification-upgrades"
+
+
+def remote(*args, codes=(0,)):
+    result = subprocess.run(["ssh", "-T", "-oBatchMode=yes", "-oStrictHostKeyChecking=yes",
+                             "-oConnectTimeout=10", "pi@" + HOST, shlex.join(args)],
+                            capture_output=True, text=True)
+    if result.returncode not in codes:
+        raise RuntimeError(f"{args[0]} exited {result.returncode}: {result.stderr.strip()}")
+    return result
+
+
+def installed_helpers():
+    if remote("hostname", "--fqdn").stdout.strip().lower() not in (HOST, "j1-svmf"):
+        raise ValueError("unexpected host identity")
+    for helper in (CHECK, APPLY):
+        source = HERE / Path(helper).name
+        mode = remote("stat", "-c", "%a %U:%G %F", helper).stdout.strip()
+        digest = remote("sha256sum", helper).stdout.split()[0]
+        if mode != "755 root:root regular file" or digest != hashlib.sha256(source.read_bytes()).hexdigest():
+            raise ValueError(f"installed helper differs from reviewed checkout: {helper}")
+
+
+def comparison():
+    result = remote("sudo", "-n", CHECK, codes=(0, 10))
+    lines = result.stdout.splitlines()
+    if len(lines) != 4 or lines[0].split("\t") != [
+            "CONTAINER", "IMAGE", "RUNNING_IMAGE_ID", "REMOTE_PLATFORM_DIGEST", "STATUS"]:
+        raise ValueError("unexpected comparator output")
+    rows = {}
+    for line in lines[1:3]:
+        name, image, running, digest, status = line.split("\t")
+        if (name in rows or image != IMAGES[name] + (":stable" if name == "mailrise" else ":latest") or
+                not re.fullmatch("[a-f0-9]{64}", running) or not re.fullmatch(DIGEST, digest)
+                or status not in ("current", "update-available")):
+            raise ValueError("invalid comparator row")
+        rows[name] = (running, digest, status)
+    count = sum(row[2] == "update-available" for row in rows.values())
+    if lines[3] != f"UPDATE_COUNT={count}" or result.returncode != (10 if count else 0):
+        raise ValueError("inconsistent comparator status")
+    return rows
+
+
+def registry(*args):
+    result = subprocess.run(["skopeo", "--command-timeout", "45s", *args],
+                            check=True, capture_output=True, text=True)
+    return json.loads(result.stdout)
+
+
+def github(path):
+    with urlopen("https://api.github.com/repos/" + path, timeout=20) as response:
+        return json.load(response)
+
+
+def platform_digest(ref):
+    manifest = registry("inspect", "--raw", "docker://" + ref)
+    matches = [m["digest"] for m in manifest["manifests"]
+               if m["platform"]["os"] == "linux" and m["platform"]["architecture"] == "arm64"]
+    if len(matches) != 1 or not re.fullmatch(DIGEST, matches[0]):
+        raise ValueError("ambiguous ARM64 release manifest")
+    return matches[0]
+
+
+def stable(name, digest):
+    image = IMAGES[name]
+    if name == "mailrise":
+        tags = registry("list-tags", "docker://" + image)["Tags"]
+        versions = [t for t in tags if re.fullmatch(VERSION, t)]
+        version = max(versions, key=lambda t: tuple(map(int, t.split("."))))
+        if any(platform_digest(image + ":" + tag) != digest for tag in ("stable", version)):
+            raise ValueError("Mailrise weekly digest differs from the published stable image")
+        return version, f"https://github.com/YoRyan/mailrise/blob/{version}/CHANGELOG.rst"
+    release = github("caronc/apprise-api/releases/latest")
+    tag = release["tag_name"]
+    version = tag.removeprefix("v")
+    if release["draft"] or release["prerelease"] or not re.fullmatch(VERSION, version):
+        raise ValueError("invalid Apprise stable release")
+    commit = github("caronc/apprise-api/commits/" + tag)["sha"]
+    config = registry("inspect", "--config", "docker://" + image + "@" + digest)
+    labels = config["config"]["Labels"]
+    if (config["architecture"] != "arm64" or config["os"] != "linux" or
+            labels.get("org.opencontainers.image.version") != version or
+            labels.get("org.opencontainers.image.revision") != commit):
+        raise ValueError("Apprise weekly digest differs from the published release")
+    return version, "https://github.com/caronc/apprise-api/releases/tag/" + tag
+
+
+def installed_version(name, running):
+    label = remote("sudo", "-n", "podman", "image", "inspect", running, "--format",
+                   '{{index .Labels "org.opencontainers.image.version"}}').stdout.strip()
+    if re.fullmatch(VERSION, label):
+        return label
+    if name == "mailrise":
+        label = remote("sudo", "-n", "podman", "exec", name, "python3", "-c",
+                       "from importlib.metadata import version; print(version('mailrise'))").stdout.strip()
+        if re.fullmatch(r"[0-9][0-9a-zA-Z.+-]{0,63}", label):
+            return label
+    return "unversioned image " + running[:12]
+
+
+def pin_values(content, candidates):
+    values = {}
+    for name in candidates:
+        key = PIN_KEYS[name].encode()
+        matches = re.findall(rb"^" + key + rb"=([^\r\n]*)\r?$", content, re.M)
+        if len(matches) != 1 or not re.fullmatch(DIGEST.encode(), matches[0]):
+            raise ValueError(f"expected one valid {PIN_KEYS[name]} in {CONFIG}")
+        values[name] = matches[0]
+    return values
+
+
+def update_pins(before, candidates):
+    # Lock the directory inode so atomic replacement keeps concurrent launchers serialized.
+    fd = os.open(CONFIG.parent, os.O_DIRECTORY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        current = CONFIG.read_bytes()
+        values = pin_values(current, candidates)
+        updated = current
+        for name, value in values.items():
+            digest = candidates[name]["digest"].encode()
+            if value == digest:
+                continue
+            if value != before[name]:
+                raise ValueError(f"{PIN_KEYS[name]} changed during the upgrade")
+            key = PIN_KEYS[name].encode() + b"="
+            updated = re.sub(rb"^" + key + value + rb"(?=\r?$)", key + digest, updated, flags=re.M)
+        if updated != current:
+            with tempfile.NamedTemporaryFile(dir=CONFIG.parent, delete=False) as output:
+                temporary = Path(output.name)
+            try:
+                temporary.write_bytes(updated)
+                temporary.chmod(CONFIG.stat().st_mode & 0o777)
+                if CONFIG.read_bytes() != current:
+                    raise ValueError("production configuration changed during closeout")
+                temporary.replace(CONFIG)
+            finally:
+                temporary.unlink(missing_ok=True)
+    finally:
+        os.close(fd)
+
+
+def upgrade(service, directory, record):
+    installed_helpers()
+    rows = comparison()
+    selected = [n for n, row in rows.items()
+                if row[2] == "update-available" and service in (None, n)]
+    record["comparison"] = rows
+    if not selected:
+        return "Selected images current on the weekly channel."
+    backup = "/var/backups/apprise-container-update/" + directory.name
+    args = ["sudo", "-n", APPLY, "--backup-dir", backup, "--expected-apprise-id",
+            rows["apprise-api"][0], "--expected-mailrise-id", rows["mailrise"][0]]
+    candidates = {}
+    record.update(backup=backup, candidates=candidates)
+    for name in selected:
+        running, digest, _ = rows[name]
+        version, link = stable(name, digest)
+        before = installed_version(name, running)
+        candidates[name] = dict(installed=before, version=version, notes=link, digest=digest)
+        args.extend(["--apprise-digest" if name == "apprise-api" else "--mailrise-digest", digest])
+    previous_pins = pin_values(CONFIG.read_bytes(), candidates)
+    preflight = remote(*args, "--preflight-only")
+    expected = (f"PREFLIGHT_OK: apprise_image_id={rows['apprise-api'][0]} "
+                f"mailrise_image_id={rows['mailrise'][0]} backup_path_unused={backup}")
+    if preflight.stdout.strip() != expected:
+        raise ValueError("missing reviewed preflight evidence")
+    print(f"Host: {HOST}\nBoth Apprise HTTP and Mailrise SMTP stop during snapshot and restart."
+          f"\nBackup: {backup}\nKeep WSL connected through acceptance.")
+    for name, candidate in candidates.items():
+        print(f"{name}: {candidate['installed']} → {candidate['version']}\n"
+              f"  {candidate['digest']}\n  {candidate['notes']}")
+    if not sys.stdin.isatty() or input("Upgrade now? [y/N] ").lower() != "y":
+        return "Cancelled before apply."
+    if comparison() != rows or any(stable(n, rows[n][1]) != (c["version"], c["notes"])
+                                   for n, c in candidates.items()):
+        raise ValueError("release changed after review; run again for fresh confirmation")
+    record["status"] = "Apply started. Outcome unknown. Inspect host before retrying."
+    save(directory, record)
+    result = remote(*args, codes=range(256))
+    output = result.stdout + "\n" + result.stderr
+    (directory / "apply.log").write_text(output)
+    record["apply_exit"] = result.returncode
+    record["backup_verified"] = f"BACKUP_VERIFIED: {backup}" in output.splitlines()
+    if result.returncode:
+        recovery = next((s for s in output.splitlines() if s.startswith(
+            ("ROLLBACK_OK:", "MANUAL_INTERVENTION_REQUIRED:"))), "Recovery unconfirmed. Inspect host.")
+        failure = next((line for line in output.splitlines() if line.startswith("FAIL:")), "")
+        raise RuntimeError(f"Update exited {result.returncode}. {failure} {recovery} See {directory / 'apply.log'}")
+    accepted = re.search(r"^ACCEPTED: apprise_image_id=([0-9a-f]{64}) mailrise_image_id=([0-9a-f]{64}) backup=(\S+)$",
+                         output, re.M)
+    if not accepted or accepted[3] != backup or not record["backup_verified"]:
+        raise ValueError("missing acceptance evidence; inspect host")
+    record["running_image_ids"] = dict(zip(IMAGES, accepted.groups()[:2]))
+    running_versions = ", ".join(f"{n} {c['version']}" for n, c in candidates.items())
+    accepted_status = (f"Accepted. Running {running_versions}. Apprise HTTP and Mailrise port checks passed. "
+            f"Verified backup: {HOST}:{backup}. Recovery unnecessary.")
+    record.update(status=accepted_status, pin_closeout="pending")
+    save(directory, record)
+    try:
+        update_pins(previous_pins, candidates)
+    except (OSError, ValueError) as error:
+        record["pin_closeout"] = "pending manual reconciliation"
+        raise RuntimeError(f"{accepted_status} Local pin update pending: {error}. "
+                           "Reconcile the pins from this receipt.") from error
+    record["pin_closeout"] = "complete"
+    return f"{accepted_status} Fresh-install pins recorded in {CONFIG}."
+
+
+def save(directory, record):
+    path = directory / "receipt.tmp"
+    path.write_text(json.dumps(record, indent=2) + "\n")
+    path.replace(directory / "receipt.json")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("service", nargs="?", choices=list(IMAGES))
+    options = parser.parse_args()
+    os.umask(0o077)
+    EVIDENCE.mkdir(mode=0o700, parents=True, exist_ok=True)
+    directory = Path(tempfile.mkdtemp(prefix="upgrade-", dir=EVIDENCE))
+    record = dict(host=HOST, status="Discovery started")
+    save(directory, record)
+    print(f"Receipt: {directory / 'receipt.json'}", flush=True)
+    try:
+        record["status"] = upgrade(options.service, directory, record)
+    except EOFError:
+        record["status"] = "Cancelled before apply."
+    except KeyboardInterrupt:
+        record["interrupted"] = True
+        print(record["status"], file=sys.stderr)
+        return 130
+    except (OSError, ValueError, KeyError, IndexError, RuntimeError, subprocess.SubprocessError) as error:
+        record["status"] = str(error)
+        print(error, file=sys.stderr)
+        return 1
+    finally:
+        save(directory, record)
+    print(record["status"])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
