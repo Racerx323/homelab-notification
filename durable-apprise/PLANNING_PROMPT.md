@@ -30,8 +30,8 @@ contracts:
 - homelab-server-configs/Caddy/systemd/caddy-apprise-worker.timer
 - homelab-server-configs/Caddy/configs/tmpfiles.d/caddy-ha.conf
 - homelab-server-configs/Caddy/tests/durable-apprise-queue-regression.sh
-- homelab-dns/Keepalived/scripts/keepalived-notify.sh
-- homelab-dns/Keepalived/docs/keepalived-dual-stack-runbook.md
+- homelab-server-configs/Keepalived/scripts/keepalived-notify.sh
+- homelab-server-configs/Keepalived/docs/keepalived-dual-stack-runbook.md
 
 Separate reusable mechanics from Caddy/DNS integration. The ownership boundary
 must be:
@@ -41,7 +41,7 @@ must be:
   uninstaller, tests, and reusable documentation;
 - homelab-server-configs owns Caddy integration, production pins and
   inventories, Caddy producers, and Caddy-specific operator procedures;
-- homelab-dns owns Keepalived/DNS producers, producer transition
+- homelab-server-configs/Keepalived owns Keepalived/DNS producers, producer transition
   acknowledgement state, and DNS-specific notification content.
 
 Plan this package layout:
