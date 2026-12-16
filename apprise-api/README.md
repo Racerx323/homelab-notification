@@ -5,6 +5,8 @@ on Debian 12 with Podman. The package supports rootful or rootless containers,
 systemd services, persistent data, hardened runtime settings, and an optional
 [Mailrise](https://github.com/YoRyan/mailrise) SMTP-to-Apprise relay.
 
+See [supervision delivery](../supervision/README.md) for the offline pilot.
+
 ## Features
 
 - Official `docker.io/caronc/apprise:latest` image in flexible modes
