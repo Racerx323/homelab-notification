@@ -311,9 +311,29 @@ stopped sources. It moves the selected local tags and starts Apprise API before
 Mailrise. Acceptance requires the expected running images, a healthy Apprise
 HTTP endpoint and the published Mailrise port.
 
-If an operation fails after shutdown begins, the updater attempts to recover
+If an application update fails after shutdown begins, the updater attempts to recover
 both prior images. When a verified snapshot exists, it preserves the failed
 Apprise data and restores the snapshot. Exit `125` requires manual intervention.
+
+### Optional sidecar
+
+The [commissioning procedure](CONFIGURATION.md#keep-the-commissioned-sidecar-available-during-maintenance)
+adds the sidecar to Apprise startup only when enabled. The updater skips
+an absent or disabled, inactive sidecar. It stops before mutation on
+an active trial, unknown state or missing start dependency.
+
+For an enabled sidecar, the updater checks the Apprise dependency,
+active unit, running container and expected TCP 8443 mapping before
+maintenance, after both applications recover and before accepting an
+update. These local checks leave TLS and ingress verification to the
+authorized proxy and network checks.
+
+If only the sidecar fails after both candidate applications pass, exit
+125 leaves those applications and their data in place. If it fails
+after application rollback, exit 125 reports incomplete recovery.
+Inspect the private apply log, running image IDs, service journal and
+guard. Repair the sidecar under appropriate authority and verify service
+before reconciling image pins. Never replay the consumed update.
 
 ### Accepted J1-SVMF update
 

@@ -35,7 +35,18 @@ class TransactionTest(unittest.TestCase):
         self.stub("curl", "exit 0")
         self.stub("systemctl", """
 case "$1" in
-    is-active|is-enabled|stop) ;;
+    show)
+        case "$2" in
+            --property=LoadState) if [[ -f sidecar ]]; then echo loaded; else echo not-found; fi ;;
+            --property=UnitFileState) cat sidecar ;;
+            --property=ActiveState) if [[ -e active-trial ]]; then echo active; else echo inactive; fi ;;
+            --property=Wants) if [[ ! -e missing-link ]]; then echo apprise-sidecar.service; fi ;;
+            *) exit 1 ;;
+        esac ;;
+    is-active)
+        if [[ $3 == apprise-sidecar.service && -e stopped && -e fail-sidecar ]]; then exit 3; fi ;;
+    is-enabled) ;;
+    stop) touch stopped ;;
     start) [[ $2 != apprise-api.service || ! -e fail-start || $(cat apprise-api) == "$OLD" ]] ;;
     cat) printf '%s\\n' docker.io/caronc/apprise:latest docker.io/yoryan/mailrise:latest ;;
     *) exit 1 ;;
@@ -49,6 +60,7 @@ case "$1:$2" in
     container:inspect) if [[ $5 == '{{.Image}}' ]]; then cat "$3"; else echo running; fi ;;
     image:inspect) echo "$NEW" ;;
     pull:*) ;;
+    port:apprise-sidecar) [[ ! -e bad-port ]] && echo 10.1.3.83:8443 ;;
     port:*) echo 127.0.0.1:8025 ;;
     tag:*) case "$3" in *apprise:latest) echo "$2" > apprise-api ;; *mailrise:latest) echo "$2" > mailrise ;; *) exit 1 ;; esac ;;
     *) exit 1 ;;
@@ -90,9 +102,57 @@ esac""")
         self.assertFalse(self.backup.exists())
 
     def test_failed_candidate_recovers(self):
+        (self.root / "sidecar").write_text("enabled")
         (self.root / "fail-start").touch()
         result = self.run_update()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("ROLLBACK_OK:", result.stderr)
         self.assertEqual((self.root / "apprise-api").read_text().strip(), OLD)
         self.assertTrue((self.backup / "failed-apprise-data/payload").exists())
+
+    def test_inactive_trial_is_optional(self):
+        (self.root / "sidecar").write_text("disabled")
+        result = self.run_update()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_enabled_sidecar_must_be_wanted_and_published(self):
+        (self.root / "sidecar").write_text("enabled")
+        for marker in ("missing-link", "bad-port"):
+            with self.subTest(marker=marker):
+                flag = self.root / marker
+                flag.touch()
+                result = self.run_update()
+                self.assertIn("check sidecar installation", result.stderr)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(self.backup.exists())
+                flag.unlink()
+        result = self.run_update()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_sidecar_failure_keeps_healthy_candidate(self):
+        (self.root / "sidecar").write_text("enabled")
+        (self.root / "fail-sidecar").touch()
+        result = self.run_update()
+        self.assertEqual(result.returncode, 125, result.stderr)
+        self.assertIn("candidate applications healthy", result.stderr)
+        self.assertNotIn("ACCEPTED:", result.stdout)
+        self.assertNotIn("ROLLBACK:", result.stderr)
+        self.assertEqual((self.root / "apprise-api").read_text().strip(), NEW)
+
+    def test_incomplete_sidecar_recovery_is_reported(self):
+        (self.root / "sidecar").write_text("enabled")
+        (self.root / "fail-start").touch()
+        (self.root / "fail-sidecar").touch()
+        result = self.run_update()
+        self.assertEqual(result.returncode, 125, result.stderr)
+        self.assertIn("prior application images and health restored", result.stderr)
+        self.assertNotIn("ROLLBACK_OK:", result.stderr)
+        self.assertEqual((self.root / "apprise-api").read_text().strip(), OLD)
+
+    def test_active_trial_stops_before_mutation(self):
+        (self.root / "sidecar").write_text("disabled")
+        (self.root / "active-trial").touch()
+        result = self.run_update()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(self.backup.exists())
+        self.assertFalse((self.root / "stopped").exists())

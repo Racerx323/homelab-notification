@@ -42,6 +42,38 @@ class Proof(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 record_reply(*args)
 
+    def test_incident_scope(self):
+        from unittest.mock import patch
+
+        target = dict(host="example.invalid", role="primary", actor="operator",
+                      port=443, route="apprise-api", key="apprise")
+        alert = dict(operation="pilot", incident="one", reason="worker-exit", role="primary",
+                     severity="critical", phase="capture", action="attend", event=10,
+                     detected=11, progress=7, deadline=100)
+        req = prepare(alert, "operator", "apprise-api")
+        grant = dict(kind="incident-v1", operation="pilot", incident="one", start=5,
+                     expires=30, events=["worker-exit"], targets={"primary": target})
+        approved = encode(grant)
+        with tempfile.TemporaryDirectory() as root, patch("delivery.time.time", return_value=12), \
+                patch("delivery.HTTPSConnection") as https:
+            for delta in (dict(event=4), dict(severity="info"), dict(reason="observer-loss"),
+                          dict(action="other"), dict(body="unreviewed"), dict(progress=True),
+                          dict(phase="unknown"), dict(incident="other")):
+                with self.assertRaises(PermissionError):
+                    send_once(root, dict(req, message=dict(alert, **delta)), target,
+                              approved=approved, incident=True)
+            with self.assertRaises(PermissionError):
+                send_once(root, req, dict(target, key="other"), approved=approved, incident=True)
+            with self.assertRaises(PermissionError):
+                send_once(root, req, target, approved=approved)
+            https.assert_not_called()
+            https.return_value.getresponse.return_value.status = 202
+            self.assertEqual(send_once(root, req, target, approved=approved, incident=True), "accepted")
+            with self.assertRaises(FileExistsError):
+                send_once(root, prepare(alert, "operator", "apprise-api"), target,
+                          approved=approved, incident=True)
+            https.return_value.request.assert_called_once()
+
     def test_transport_boundaries(self):
         from unittest.mock import patch
         import smtplib

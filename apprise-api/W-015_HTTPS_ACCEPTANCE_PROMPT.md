@@ -27,13 +27,20 @@ Scope
    authentication, certificate management, reverse proxy capabilities,
    DNS ownership and supported secure transport options.
 
-3. Design a supported HTTPS endpoint for the existing Apprise API.
-   Evaluate the existing Caddy architecture and other supported options.
-   Reuse existing infrastructure where appropriate. Avoid unnecessary
-   services, dependencies and parallel notification systems.
+3. Use the W-015 Apprise Caddy onboarding intake in RESULT.md and
+   homelab-server-configs/Caddy/docs/APPLICATION_ONBOARDING.md.
+   Use the local Caddy TLS sidecar design in apprise-api/docs/CONFIGURATION.md.
+   Review the guarded backend unit, nft rules and Caddyfile in
+   apprise-api/templates. Verify both proxy sources, port ownership and
+   network independence before staging. Confirm the private weekly sender
+   handoff and both Caddy verifier files without including values.
+   Include the production installer and systemd lifecycle in the review.
+   Confirm the service name, certificate trust, approved callers and
+   access controls for POST /notify/apprise. Keep administration private.
+   Stop for review if the existing infrastructure cannot protect both hops.
 
 4. Consider the requirements of other existing notification consumers,
-   including W-018, so the secure endpoint can support subsequent
+   including W-018 and W-022, so the secure endpoint can support subsequent
    migrations without redesign. Inventory affected consumers but do not
    silently expand deployment scope.
 
@@ -43,8 +50,9 @@ Scope
 
 6. Complete the Nautobot weekly release checker HTTPS configuration.
    Preserve authentication, certificate and hostname verification,
-   delivery semantics, reminder state, retry limits, timer behavior
-   and existing recipient routing. Prevent plaintext fallback.
+   HTTP 200 acceptance, reminder state, pre-POST retry limits, timer behavior
+   and existing recipient routing. Never retry a started POST within
+   the check or at the proxy. Prevent plaintext fallback.
 
 7. Review the existing W-015 GitHub Actions pinning, governance audit
    correction and Gitleaks exception changes against current source.

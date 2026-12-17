@@ -3,6 +3,8 @@
 set -Eeuo pipefail
 umask 077
 
+readonly sidecar_service='apprise-sidecar.service'
+sidecar_required=0
 readonly apprise_service='apprise-api.service'
 readonly apprise_container='apprise-api'
 readonly apprise_tag='docker.io/caronc/apprise:latest'
@@ -81,6 +83,40 @@ mailrise_healthy() {
     [[ -n $(podman port "$mailrise_container" 8025/tcp 2>/dev/null) ]]
 }
 
+# Freeze participation before any image or application changes.
+sidecar_preflight() {
+    local load_state unit_state active_state
+    load_state="$(systemctl show --property=LoadState --value "$sidecar_service")" || return 1
+    case "$load_state" in
+        not-found) return 0 ;;
+        loaded) ;;
+        *) return 1 ;;
+    esac
+    unit_state="$(systemctl show --property=UnitFileState --value "$sidecar_service")" || return 1
+    case "$unit_state" in
+        disabled)
+            active_state="$(systemctl show --property=ActiveState --value "$sidecar_service")" || return 1
+            [[ $active_state == inactive ]] || return 1
+            return 0
+            ;;
+        enabled) sidecar_required=1 ;;
+        *) return 1 ;;
+    esac
+    sidecar_ready
+}
+
+sidecar_ready() {
+    local wants status mapping
+    [[ $sidecar_required -eq 1 ]] || return 0
+    wants="$(systemctl show --property=Wants --value "$apprise_service")" || return 1
+    [[ " $wants " == *" $sidecar_service "* ]] || return 1
+    systemctl is-active --quiet "$sidecar_service" || return 1
+    status="$(podman container inspect apprise-sidecar --format '{{.State.Status}}')" || return 1
+    [[ $status == running ]] || return 1
+    mapping="$(podman port apprise-sidecar 8443/tcp)" || return 1
+    [[ $mapping == 10.1.3.83:8443 ]]
+}
+
 wait_for_services() {
     local health_attempt
 
@@ -123,6 +159,10 @@ rollback() {
     if wait_for_services &&
         [[ $(container_image_id "$apprise_container") == "$prior_apprise_image_id" ]] &&
         [[ $(container_image_id "$mailrise_container") == "$prior_mailrise_image_id" ]]; then
+        if ! sidecar_ready; then
+            printf '%s\n' 'MANUAL_INTERVENTION_REQUIRED: prior application images and health restored, sidecar readiness failed' >&2
+            exit 125
+        fi
         printf 'ROLLBACK_OK: prior image IDs and service health verified; snapshot_restored=%s backup=%s\n' \
             "$snapshot_ready" "$transaction_backup_dir" >&2
         exit "$original_status"
@@ -207,6 +247,7 @@ done
 [[ -f $mailrise_config_path && ! -L $mailrise_config_path ]] || fail 'Mailrise config is missing or unsafe'
 apprise_healthy || fail 'Apprise API preflight health failed'
 mailrise_healthy || fail 'Mailrise preflight health failed'
+sidecar_preflight || fail 'check sidecar installation, Apprise dependency and runtime before maintenance'
 
 prior_apprise_image_id="$(container_image_id "$apprise_container")"
 prior_mailrise_image_id="$(container_image_id "$mailrise_container")"
@@ -278,6 +319,11 @@ wait_for_services || fail 'post-update service health failed'
 [[ $(container_image_id "$mailrise_container") == "$candidate_mailrise_image_id" ]] ||
     fail 'Mailrise did not start from the candidate image'
 
+# A sidecar-only failure must not restore the application data snapshot.
 trap - ERR
+if ! sidecar_ready; then
+    printf '%s\n' 'MANUAL_INTERVENTION_REQUIRED: candidate applications healthy, sidecar readiness failed. No rollback. Reconcile running images before retry.' >&2
+    exit 125
+fi
 printf 'ACCEPTED: apprise_image_id=%s mailrise_image_id=%s backup=%s\n' \
     "$candidate_apprise_image_id" "$candidate_mailrise_image_id" "$transaction_backup_dir"

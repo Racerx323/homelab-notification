@@ -1,0 +1,17 @@
+# Supply the verified local ID of the pinned platform image. No tag fallback.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+RUN set -eu; \
+    bin=/usr/bin/caddy; \
+    test -f "$bin" && test ! -L "$bin" || exit 1; \
+    before="$(sha256sum "$bin")"; \
+    caps="$(getcap "$bin")"; \
+    case "$caps" in \
+        "$bin cap_net_bind_service=ep"|"$bin cap_net_bind_service+ep") ;; \
+        *) echo "Unexpected Caddy file capabilities" >&2; exit 1 ;; \
+    esac; \
+    setcap -r "$bin"; \
+    caps="$(getcap "$bin")"; \
+    test -z "$caps"; \
+    after="$(sha256sum "$bin")"; \
+    test "$before" = "$after"

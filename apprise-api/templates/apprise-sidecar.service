@@ -1,0 +1,30 @@
+[Unit]
+Description=Apprise private TLS backend
+Requires=apprise-api.service
+PartOf=apprise-api.service
+After=network-online.target apprise-api.service
+Wants=network-online.target
+
+[Service]
+Type=notify
+NotifyAccess=all
+RuntimeDirectory=apprise-sidecar
+RuntimeDirectoryMode=0700
+UMask=0077
+EnvironmentFile=/etc/apprise-sidecar/image.conf
+ExecStartPre=/usr/bin/python3 -IB -c "import os,re,sys; sys.exit(not re.fullmatch('[0-9a-f]{64}',os.environ['CADDY_SIDECAR_ID']))"
+ExecStartPre=/usr/bin/install -d -m 0700 -o 65532 -g 65532 %t/apprise-sidecar/data %t/apprise-sidecar/config
+ExecStartPre=/usr/sbin/nft -f /etc/apprise-sidecar/ingress.nft
+ExecStart=/usr/bin/podman run --name apprise-sidecar --sdnotify=conmon --cidfile=%t/apprise-sidecar/container.id --rm --pull=never \
+    --network notify-network --publish 10.1.3.83:8443:8443/tcp \
+    --read-only --cap-drop=ALL --security-opt=no-new-privileges --user 65532:65532 \
+    --volume /etc/apprise-sidecar/Caddyfile:/etc/caddy/Caddyfile:ro \
+    --volume /etc/apprise-sidecar/certs:/certs:ro \
+    --volume %t/apprise-sidecar/data:/data:rw,noexec,nosuid,nodev \
+    --volume %t/apprise-sidecar/config:/config:rw,noexec,nosuid,nodev \
+    ${CADDY_SIDECAR_ID} caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+ExecStop=/usr/bin/podman stop --time 10 --cidfile=%t/apprise-sidecar/container.id
+TimeoutStopSec=30s
+
+[Install]
+WantedBy=multi-user.target apprise-api.service

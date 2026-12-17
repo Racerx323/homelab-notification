@@ -222,6 +222,17 @@ uses `ExecStopPost` to remove that container. `--replace` provides a final
 startup recovery path if an abrupt power loss left the prior container record
 behind.
 
+For the separately approved Apprise TLS sidecar, first
+[build and verify the restricted image](CONFIGURATION.md#build-the-restricted-caddy-image), then follow the
+[runtime storage and validation procedure](CONFIGURATION.md#prepare-sidecar-runtime-storage).
+The base installer does not stage or activate the sidecar.
+At approved commissioning, [verify both startup dependencies](CONFIGURATION.md#keep-the-commissioned-sidecar-available-during-maintenance)
+and install the matching updater. Existing installations must refresh
+both the unit and updater without rerunning the fresh-host installer.
+Include the [sidecar certificate replacement procedure](CONFIGURATION.md#replace-the-apprise-sidecar-certificate)
+in the renewal handoff. Record the served chain from both proxies and
+confirm separate expiry monitoring for the backend.
+
 The optional weekly image-check notification timer is installed, but not
 enabled, by `--production`. Flexible rootful, rootless, and direct-container
 installations do not install it. No installer mode silently enables recurring
