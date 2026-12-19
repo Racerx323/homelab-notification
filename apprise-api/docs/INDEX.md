@@ -5,6 +5,7 @@ with optional rootless operation and Mailrise SMTP relay.
 
 ## Start Here
 
+- [Fleet sender onboarding](FLEET_SENDERS.md) — register and review authenticated clients
 - [Quick start](QUICK_START.md) — deploy and send a first notification
 - [Installation guide](INSTALLATION.md) — complete rootful and rootless setup
 - [Production container lifecycle](CONTAINER_LIFECYCLE.md) — compare, update,

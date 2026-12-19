@@ -1,6 +1,6 @@
 # Supervision delivery and acknowledgement
 
-W-022 is an offline candidate. No route is enabled. Use Python 3 with
+Check [W-022 readiness and authorization](../changes/2026-12-19-fleet-notification-security/WORK.md) before use. Use Python 3 with
 `cryptography` providing Ed25519 and raw public key serialization
 (locally checked with 41.0.7). Run
 `python3 -m unittest discover -s supervision` from the repository root.

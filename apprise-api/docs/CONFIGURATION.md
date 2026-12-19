@@ -207,6 +207,8 @@ To use a different storage directory:
 
 ## Network Configuration
 
+Review [fleet sender onboarding](FLEET_SENDERS.md) before changing HTTP or SMTP access.
+
 ### Access from Network
 
 #### Find Pi's IP Address

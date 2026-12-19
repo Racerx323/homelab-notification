@@ -6,6 +6,7 @@ systemd services, persistent data, hardened runtime settings, and an optional
 [Mailrise](https://github.com/YoRyan/mailrise) SMTP-to-Apprise relay.
 
 See [supervision delivery](../supervision/README.md) for the offline pilot.
+See [fleet sender onboarding](docs/FLEET_SENDERS.md) for HTTPS and legacy migration.
 
 ## Features
 

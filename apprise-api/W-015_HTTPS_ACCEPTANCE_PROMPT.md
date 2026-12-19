@@ -6,6 +6,9 @@ NTP source review can proceed while operational approval is pending.
 ```text
 Use $change-control to resume W-015 from:
 
+/home/aaron/code/homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md
+
+Use the original methodology record for historical W-015 evidence and scanner closure only.
 /home/aaron/code/personal-codex-skills/changes/2026-12-15-engineering-methodology/WORK.md
 
 Read the existing PLAN.md, WORK.md, RESULT.md and referenced private
