@@ -11,11 +11,12 @@ FIELDS = {"account", "owner", "host", "sources", "stage", "reference"}
 
 
 def register(rows):
-    """Keep each source bound to one sender until shared-host rules are reviewed."""
+    """Only the reviewed Monitoring pair may share an exact host address set."""
     if not isinstance(rows, list) or not rows:
         raise ValueError("expected sender registrations")
     accounts = {}
-    assigned = set()
+    assigned = {}
+    monitoring = {"kuma-weekly", "monitoring-supervision"}
     for row in rows:
         if not isinstance(row, dict) or set(row) != FIELDS:
             raise ValueError("unexpected registration fields")
@@ -31,6 +32,7 @@ def register(rows):
             raise ValueError("unknown sender stage")
         if not isinstance(row["sources"], list) or not row["sources"]:
             raise ValueError("expected individual source addresses")
+        addresses = set()
         for source in row["sources"]:
             if not isinstance(source, str) or "%" in source:
                 raise ValueError("expected an unscoped IP literal")
@@ -38,10 +40,21 @@ def register(rows):
             if (ip.is_unspecified or ip.is_loopback or ip.is_multicast
                     or ip.is_link_local or getattr(ip, "ipv4_mapped", None)):
                 raise ValueError("invalid fleet source")
-            if row["stage"] != "retired":
-                if ip in assigned:
-                    raise ValueError("overlapping sender addresses require review")
-                assigned.add(ip)
+            if ip in addresses:
+                raise ValueError("duplicate address")
+            addresses.add(ip)
+        if row["stage"] != "retired":
+            if name in monitoring:
+                if row["host"] != "j2-svpi3bmf" or row["owner"] != "Monitoring":
+                    raise ValueError("wrong Monitoring host or owner")
+                for other in monitoring - {name}:
+                    peer = accounts.get(other)
+                    if peer and peer["stage"] != "retired" and addresses != set(map(ipaddress.ip_address, peer["sources"])):
+                        raise ValueError("inconsistent Monitoring source sets")
+            for ip in addresses:
+                if ip in assigned and {name, assigned[ip]} != monitoring:
+                    raise ValueError("unreviewed source overlap")
+                assigned[ip] = name
         accounts[name] = row
     return accounts
 
@@ -54,8 +67,8 @@ def review(accounts, name):
         f"Review only | {entry['reference']} | {entry['stage']}",
         f"{entry['owner']} on {entry['host']} | Basic account {name}",
         "POST https://apprise.local.theama.co/notify/apprise",
-        "Check only this account from " + " ".join(entry["sources"]),
-        "Reject missing or wrong credentials, other accounts and other sources.",
+        "Check this account with its own password from " + " ".join(entry["sources"]),
+        "Reject missing or wrong credentials, unassigned accounts and other sources.",
     ])
 
 

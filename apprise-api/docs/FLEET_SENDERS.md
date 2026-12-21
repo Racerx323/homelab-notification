@@ -21,6 +21,7 @@ installed client configuration control traffic.
 flowchart TD
     N[Nautobot weekly checker] -->|HTTPS with Nautobot credential| C
     M[Monitoring supervisor] -->|HTTPS with Monitoring credential| C
+    K[Kuma weekly checker] -->|HTTPS with Kuma credential| C
     F[Future fleet applications] -->|HTTPS with application credentials| C
     C[Caddy HA cluster] -->|Verified HTTPS on 8443| S[Existing TLS sidecar on svmf]
     S -->|Private container network| A[Apprise API]
@@ -50,9 +51,10 @@ operator receipt or acknowledgement.
    python3 -B -m unittest discover -s apprise-api/tests -p test_fleet_senders.py
    ```
 
-   The checker reports overlapping sources because a source alone cannot
-   select one verifier on a shared host. Review such workloads together
-   with Caddy before onboarding. Avoid wider subnets or shared passwords.
+   The registry permits one shared-host pair. Both Monitoring workloads
+   must declare the same exact addresses on j2-svpi3bmf. Reject partial
+   overlap, other accounts and wider subnets. Proposed entries grant
+   no access. Keep Nautobot first, supervision second and Kuma separate.
 
 2. **Stage one credential.** Obtain staging authority. Complete both
    nonmutating edge preflights before sender creation. Recheck immediately
@@ -116,3 +118,37 @@ consumers in service pending review.
 Reuse the existing certificate lifecycle, sidecar, image, ingress guard,
 bridge controls and expiry checks. No per-sender deployment runner or
 recovery fixture is needed.
+
+## Shared Monitoring host
+
+For a future reviewed successor, keep the Nautobot source block separate.
+Use a second Caddy handle matching only the verified Monitoring addresses
+and the same exact method, path and original URI. Within that handle,
+use one `basic_auth` block. Import only the explicitly approved verifier
+files for that host. No new listener, special header or path is required.
+Use the same protected upstream settings as the weekly proposal.
+
+| Account | Exact verifier basename | Client credential ID |
+| --- | --- | --- |
+| Monitoring dispatch | `monitoring-supervision.users` | `monitoring-supervision` |
+| Kuma release check | `kuma-weekly.users` | `kuma-weekly` |
+
+Generate separate random passwords using the weekly format, 24 to 72
+printable non-space ASCII bytes. Verify each file binds exactly its
+intended username and a distinct verifier. Reject password reuse during
+private pairing. Never import a directory wildcard for this host.
+Activate only the supervision import in its wave. Add the Kuma import
+later under its own authority. Remove a retired import on both proxies
+before removing its verifier. If neither account remains, remove the
+handle. Never use an empty authentication block.
+
+Caddy authenticates the supplied account and source. A process holding
+the other password on the same host could impersonate that account.
+Use separate root-only source directories and load one sender credential
+per service through systemd. This limits accidental access. Root on the
+Pi remains trusted because the checker inspects rootful Podman. Reassess
+if either workload becomes untrusted or the observed source is shared
+through NAT. TLS and Basic authentication do not deduplicate messages.
+The [Kuma checker](../../../homelab-monitoring-observability/uptime-kuma/docs/OPERATIONS.md#recover-a-release-check)
+and [dispatcher](../../supervision/README.md#fleet-transport-and-recovery)
+own their respective replay controls.

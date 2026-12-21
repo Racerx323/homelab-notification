@@ -38,6 +38,21 @@ class FleetSenders(unittest.TestCase):
             with self.subTest(fields=list(change)), self.assertRaises(ValueError):
                 register([first, second | change])
 
+    def test_monitoring_pair_only(self):
+        accounts = register(self.rows)
+        kuma = accounts["kuma-weekly"]
+        others = [r for r in self.rows if r is not kuma]
+        for delta in (dict(account="third"), dict(host="elsewhere"), dict(owner="other"),
+                      dict(sources=kuma["sources"][:1]), dict(sources=kuma["sources"]*2),
+                      dict(sources=accounts["nautobot-weekly"]["sources"])):
+            with self.subTest(delta=delta), self.assertRaises(ValueError):
+                register(others + [kuma | delta])
+        for name in ("monitoring-supervision", "kuma-weekly"):
+            revised = register([r | {"stage": "retired"} if r["account"] == name else r for r in self.rows])
+            with self.assertRaises(ValueError):
+                review(revised, name)
+            self.assertEqual(review(revised, "nautobot-weekly"), review(accounts, "nautobot-weekly"))
+
     def test_retired_and_unknown_are_excluded(self):
         senders = register([self.rows[0] | {"stage": "retired"}])
         for name in (self.rows[0]["account"], "unknown"):

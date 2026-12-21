@@ -1,4 +1,7 @@
 """Private, one-attempt notification adapter. Exact sends or scoped incident alerts. No retries."""
+import base64
+import os
+import stat
 import json
 import re
 import secrets
@@ -46,6 +49,22 @@ CRITICAL_EVENTS = frozenset("""
 """.split())
 
 
+ACCOUNT = "monitoring-supervision"
+HOST = "apprise.local.theama.co"
+
+
+def fleet_target(target):
+    """A separately approved independent backup never gets the fleet password."""
+    host, port, key = target["host"], target["port"], target["key"]
+    if (host, port, key) == (HOST, 443, "apprise"):
+        return True
+    if (target["role"] == "backup" and host.lower().rstrip(".") != HOST
+            and re.fullmatch(r"[A-Za-z0-9.-]{1,253}", host)
+            and re.fullmatch(r"[A-Za-z0-9_-]+", key)):
+        return False
+    raise PermissionError("unreviewed Apprise endpoint")
+
+
 def incident_policy(approved, now):
     """Read the original private approval. Never infer authority from an alert."""
     if not isinstance(approved, bytes):
@@ -73,6 +92,7 @@ def incident_policy(approved, now):
                 or not re.fullmatch(r"[A-Za-z0-9_-]+", dest["key"])
                 or not re.fullmatch(r"[A-Za-z0-9_.-]{1,96}", dest["actor"])):
             raise PermissionError("invalid incident destination")
+        fleet_target(dest)
     if len(grant["targets"]) == 2:
         a, b = grant["targets"].values()
         if a["actor"] == b["actor"] or (a["host"], a["port"], a["key"]) == (b["host"], b["port"], b["key"]):
@@ -102,6 +122,30 @@ def check_incident(request, target, approved, now):
         raise PermissionError("alert outside approved incident")
 
 
+def authorization():
+    directory = os.environ.get("CREDENTIALS_DIRECTORY")
+    if not directory or not os.path.isabs(directory):
+        raise PermissionError("missing service credential directory")
+    path = Path(directory) / ACCOUNT
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
+        st = os.fstat(stream.fileno())
+        if (not stat.S_ISREG(st.st_mode) or st.st_uid != os.geteuid()
+                or st.st_nlink != 1 or stat.S_IMODE(st.st_mode) not in (0o400, 0o600)):
+            raise PermissionError("unsafe service credential")
+        password = stream.read(74).removesuffix(b"\n")
+    if not re.fullmatch(rb"[!-~]{24,72}", password):
+        raise PermissionError("invalid service credential")
+    return "Basic " + base64.b64encode(ACCOUNT.encode() + b":" + password).decode("ascii")
+
+
+def sync_directory(path):
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
 def send_once(directory, request, target, *, approved, incident=False):
     """Require independent authority before creating an attempt."""
     if incident:
@@ -112,6 +156,7 @@ def send_once(directory, request, target, *, approved, incident=False):
             or target["role"] != request["message"]["role"]):
         raise PermissionError("review exact message and destination first")
     host, port = target["host"], target["port"]
+    fleet = request["route"] == "apprise-api" and fleet_target(target)
     body = encode(request).decode("ascii")
     if incident:
         # The operation directory is fixed. A new challenge cannot replay the same alert.
@@ -120,24 +165,36 @@ def send_once(directory, request, target, *, approved, incident=False):
         with claim.open("xb") as file:
             file.write(encode(dict(challenge=request["challenge"], operation=message["operation"],
                                    incident=message["incident"])))
+            file.flush()
+            os.fsync(file.fileno())
+        sync_directory(directory)
     record = Path(directory) / request["challenge"]
     record.mkdir(mode=0o700)
-    (record / "attempt").write_bytes(encode(dict(request=request, utc=int(time.time()))))
+    with (record / "attempt").open("xb") as attempt:
+        attempt.write(encode(dict(request=request, utc=int(time.time()))))
+        attempt.flush()
+        os.fsync(attempt.fileno())
+    sync_directory(record)
+    sync_directory(directory)
     tls = ssl.create_default_context()
     status = "unknown"
     try:
         if request["route"] == "apprise-api":
-            key = target["key"]
-            if not re.fullmatch(r"[A-Za-z0-9_-]+", key):
-                raise ValueError("invalid key")
-            conn = HTTPSConnection(host, port, timeout=5, context=tls)
             try:
-                conn.request("POST", "/notify/" + key, apprise_payload(request),
-                             {"Content-Type": "application/json"})
-                code = conn.getresponse().status
-                status = "accepted" if 200 <= code < 300 else "failed"
-            finally:
-                conn.close()
+                headers = {"Content-Type": "application/json"}
+                if fleet:
+                    headers["Authorization"] = authorization()
+            except OSError:
+                status = "failed"
+            else:
+                conn = HTTPSConnection(host, port, timeout=5, context=tls)
+                try:
+                    conn.request("POST", "/notify/" + target["key"], apprise_payload(request), headers)
+                    code = conn.getresponse().status
+                    accepted = code == 200 if fleet else 200 <= code < 300
+                    status = "accepted" if accepted else "failed"
+                finally:
+                    conn.close()
         elif request["route"] == "mailrise":
             msg = EmailMessage()
             msg["Subject"] = "Operation supervision"

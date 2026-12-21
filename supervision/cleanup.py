@@ -7,6 +7,23 @@ from datetime import datetime
 from checkin import reminder
 
 
+def pending(rows, receipt, now):
+    """Only an unchanged, unexecuted one-off can be superseded."""
+    saved = receipt["created"]
+    stamp = datetime.fromisoformat(saved["when"]["at"] + "+00:00")
+    expected = reminder(receipt["project"], receipt["action"], stamp.isoformat(),
+                        receipt["step"], now=now, urgent=True)
+    matches = [row for row in rows if row["id"] == expected["id"]]
+    if (receipt["config"] != "apprise" or receipt["closed"] is not False
+            or matches != [saved] or not saved.get("updated") or "owner" not in saved
+            or any(saved.get(k) != v for k, v in expected.items())
+            or saved.get("enabled") is not True or saved.get("runs") != 0
+            or saved.get("next") != int(stamp.timestamp())
+            or any(saved.get(k) for k in ("last", "urls", "attach", "skip", "tag", "template"))):
+        raise ValueError("pending definition changed or unowned")
+    return expected["id"]
+
+
 def candidates(rows, receipts, now):
     if not isinstance(rows, list) or not isinstance(receipts, list):
         raise ValueError("expected reminder and receipt lists")
@@ -35,7 +52,7 @@ def candidates(rows, receipts, now):
             stamp = datetime.fromisoformat(scheduled["at"] + "+00:00")
             due = int(stamp.timestamp())
             expected = reminder(receipt["project"], receipt["action"], stamp.isoformat(),
-                                receipt["step"], now=0)
+                                receipt["step"], now=0, urgent=True)
         except (KeyError, TypeError, ValueError):
             continue
         if any(saved.get(k) != v or live.get(k) != v for k, v in expected.items()):

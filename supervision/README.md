@@ -38,8 +38,28 @@ attachments or arbitrary fields. Preserve the request for reply verification.
 One private attempt directory per operation retains exclusive claims by
 role and reason. A new challenge cannot repeat an attempt. Reconcile
 unknown results privately. No automatic retry or fallback to another
-destination. Keep exact approval for tests, reminders, informational
+destination. Keep exact approval for tests, nonengineering reminders, informational
 messages, Mailrise and every other send outside this scope.
+
+## Fleet transport and recovery
+
+W-022 follows Nautobot W-015. Before arming, verify the exact primary
+target `https://apprise.local.theama.co/notify/apprise`, current recipients
+and [service credential](../../homelab-monitoring-observability/supervision/README.md#independent-alert-handoff)
+on the dispatcher. Only this target receives the Monitoring Basic header.
+An independently approved backup on another host retains its own HTTPS
+route without this credential. Verify its own access and independence
+before paired use. Never redirect or retry the fleet POST.
+
+The dispatcher persists the attempt before transport. HTTP 200 records
+fleet API acceptance only. Missing credentials, rejected authentication
+or TLS errors require immediate failure handling. After interruption or
+a lost reply keep the claim and reconcile the operation, role, reason and
+challenge against the private record and signed responses. Do not issue a
+new challenge to retry. Continue independent recovery and escalation on
+schedule. Never pause active supervision for rotation. Between operations
+replace only the affected credential and both verifiers, verify denial of
+the retired password and preserve all claims and reply keys.
 
 ## Prepare an exact send
 
@@ -103,34 +123,67 @@ must retain the incident and hold. Recovery must proceed independently.
 
 ## Timed operator check-ins
 
-Use a single reminder per project, action and check-in time. Prepare a
-local preview from this checkout with Python 3.11+ and system time zones.
-Replace the example time with the agreed future time and explicit offset.
+Aaron authorized one-time Codex engineering reminders under the
+[global policy](../../personal-codex-skills/templates/engineering-methodology.md#scheduled-check-ins-and-reminder-lifecycle).
+This includes inventory, creation, scheduled delivery, verification,
+rescheduling and retirement without another prompt. Use only the existing
+`apprise` configuration for Aaron's Pushover, Discord and Mailgun email.
+Exclude custom URLs, tags, templates, attachments, other recipients,
+test sends, recurring schedules and unrelated, disputed or edited records.
+
+Use the established host-key-pinned SSH connection to svmf. Verify
+J1-SVMF and bind its boot for the operation. Run the HTTP client on svmf,
+confined to 127.0.0.1 port 8000 with proxies disabled and no redirects.
+This private path is limited to these reminders. Never expose reminder
+administration through the public edge or use cleartext across the LAN.
+Keep other transport requirements and send approvals intact.
+
+1. Check the owning ledger, retention and operator availability. Use
+   [checkin.py](checkin.py) with Python 3.11+ and a future instant with
+   an explicit offset. The helper converts to America/Chicago before
+   moving routine overnight requests to 07:15 local. Use `--urgent-reason`
+   only for a documented lost observation or intervention deadline after
+   arranging coverage. Check that the resulting time meets the deadline.
+   Keep the reason in the owner record. Do not include secrets in the step.
+2. Verify current destinations privately. With `X-Apprise-Config-ID: apprise`
+   require stateful mode, persistent storage, no degradation and both
+   `reminders_enabled` and `scheduler_running` on `GET /status`.
+   Read `GET /reminder/apprise/limits` and the full list. Reconcile used
+   slots and exclude duplicate IDs or check-ins. Stop on drift or failure.
+3. Submit the reviewed JSON once to `POST /reminder/apprise`. Compare the
+   returned ID and full saved definition against the preview. Verify enabled
+   state and the exact next UTC epoch in the list and the bounded
+   `GET /reminder/apprise?start=FROM&end=TO` result. Save the private receipt
+   below. After uncertain submission reconcile by ID without replay.
+4. For rescheduling, verify the replacement first when its ID differs.
+   Immediately reread the old definition. Require [pending](cleanup.py)
+   to match its private receipt and confirm the action is superseded or
+   cancelled. Delete only that ID via `DELETE /reminder/apprise/{ID}`.
+   Verify absence, capacity and the surviving occurrence. On conflict,
+   failed replacement, insufficient capacity or missing proof, preserve
+   existing records, report any duplicate risk and hand off manually.
+5. Record event time, local resume time, approval scope and outcome in the
+   owner ledger. Scheduling does not prove receipt or wake Codex. Keep
+   supervision and mandatory recovery independent.
+
+Example for a retained review, using an illustrative future date.
 
 ```bash
-python3 supervision/checkin.py ntp W-023 2027-01-12T18:00-06:00 "Review the observation and record the next decision"
+python3 supervision/checkin.py Netdata W-051 2027-01-12T07:15-06:00 "Review retained backup coverage"
 ```
 
-1. Review the project, action, time in America/Chicago, UTC occurrence,
-   exact text and current recipients privately. Keep secrets out of alerts.
-   Record the check-in and preview status in the owning WORK.md.
-2. Under authorized read access verify deployed support for
-   [Apprise reminders](https://appriseit.com/api/endpoints/#reminders).
-   Require stateful mode, persistent storage, `APPRISE_REMINDER_ENABLED=yes`
-   and authenticated HTTPS. Check `GET /status` with
-   `X-Apprise-Config-ID: apprise` for both `reminders_enabled` and
-   `scheduler_running`. Missing support requires an explicit manual handoff.
-3. Only after scheduling and send approval, submit the reviewed JSON to
-   `POST /reminder/apprise`. Keep the ID private. Verify the returned ID
-   and read back name, content, enabled state and time. Inspect
-   `GET /reminder/apprise?start=FROM&end=TO` with epoch seconds for
-   pending occurrences across projects. Confirm the intended occurrence.
-   After a lost response reconcile by ID. An existing ID may retain old text.
-4. For changes or early completion, verify ownership and scope before
-   authorized cancellation via `DELETE /reminder/apprise/{ID}`. Verify
-   removal before replacing. Record disposition in RESULT.md. A test
-   endpoint sends immediately. Scheduling never proves delivery or wakes
-   Codex. Keep mandatory checks and recovery independent.
+For routine check-ins use [Discord history](../discord/README.md) first.
+Compare the post time, project and check-in markers to the private
+receipt and scheduler history. A unique matching post and a successful
+single run of the unchanged definition establish routine delivery for
+cleanup. Record that evidence and close the check-in without asking
+Aaron to confirm it again. Preserve uncertain records if the channel is
+unavailable, markers are ambiguous, another reminder could match or the
+scheduler reports failure. Resolve gaps before retirement.
+
+Channel delivery does not establish that Aaron read the message, other
+destinations succeeded, a task ran, a console is staffed or an incident
+was acknowledged. Keep all safety and response requirements intact.
 
 ## Retire completed Codex reminders
 
@@ -159,8 +212,7 @@ requires a handoff until space is available.
    with one run, no next occurrence and a matching closed receipt qualify.
    Names alone grant no ownership. Preserve other users' definitions,
    recurring, failed, pending, edited, paused and unknown entries.
-5. Obtain explicit scope for deletion, preferably with scheduling approval
-   for that same ID. Re-read each candidate immediately before deletion.
+5. Use standing authority only for eligible definitions. Re-read each candidate immediately before deletion.
    Stop on drift or concurrent editing. Use the exact ID endpoint above,
    verify absence and recheck capacity. Keep the decision and outcome in
    the owning change record. Never delete by prefix, age or quota pressure.

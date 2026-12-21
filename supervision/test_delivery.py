@@ -1,4 +1,7 @@
 import json
+import base64
+import os
+from unittest.mock import patch
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +13,17 @@ from delivery import apprise_payload, encode, prepare, record_reply, send_once, 
 
 
 class Proof(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.password = Path(tmp.name) / "monitoring-supervision"
+        self.password.write_bytes(b"t"*32)
+        self.password.chmod(0o400)
+        env = patch.dict(os.environ, CREDENTIALS_DIRECTORY=tmp.name)
+        env.start()
+        self.addCleanup(env.stop)
+
+
     def test_binding(self):
         keys = {r: Ed25519PrivateKey.generate() for r in ("primary", "backup")}
         roster = {r: (r, k.public_key().public_bytes_raw()) for r, k in keys.items()}
@@ -43,9 +57,8 @@ class Proof(unittest.TestCase):
                 record_reply(*args)
 
     def test_incident_scope(self):
-        from unittest.mock import patch
 
-        target = dict(host="example.invalid", role="primary", actor="operator",
+        target = dict(host="apprise.local.theama.co", role="primary", actor="operator",
                       port=443, route="apprise-api", key="apprise")
         alert = dict(operation="pilot", incident="one", reason="worker-exit", role="primary",
                      severity="critical", phase="capture", action="attend", event=10,
@@ -67,7 +80,7 @@ class Proof(unittest.TestCase):
             with self.assertRaises(PermissionError):
                 send_once(root, req, target, approved=approved)
             https.assert_not_called()
-            https.return_value.getresponse.return_value.status = 202
+            https.return_value.getresponse.return_value.status = 200
             self.assertEqual(send_once(root, req, target, approved=approved, incident=True), "accepted")
             with self.assertRaises(FileExistsError):
                 send_once(root, prepare(alert, "operator", "apprise-api"), target,
@@ -75,13 +88,12 @@ class Proof(unittest.TestCase):
             https.return_value.request.assert_called_once()
 
     def test_transport_boundaries(self):
-        from unittest.mock import patch
         import smtplib
 
         alert = dict(operation="example", incident="one", reason="observer-loss",
                      role="primary", severity="critical", phase="capture", action="attend",
                      event=1, detected=2, progress=1, deadline=60)
-        target = dict(host="example.invalid", role="primary", actor="operator",
+        target = dict(host="apprise.local.theama.co", role="primary", actor="operator",
                       port=443, route="apprise-api", key="apprise")
         with tempfile.TemporaryDirectory() as root, patch("delivery.HTTPSConnection") as https:
             req = prepare(alert, "operator", "apprise-api")
@@ -90,12 +102,39 @@ class Proof(unittest.TestCase):
                 send_once(root, req, dict(target, key="other"), approved=approved)
             https.assert_not_called()
             conn = https.return_value
-            conn.getresponse.return_value.status = 202
+            conn.getresponse.return_value.status = 200
             self.assertEqual(send_once(root, req, target, approved=approved), "accepted")
             with self.assertRaises(FileExistsError):
                 send_once(root, req, target, approved=approved)
             conn.request.assert_called_once()
-            method, path, body, _ = conn.request.call_args.args
+            method, path, body, headers = conn.request.call_args.args
+            self.assertEqual(base64.b64decode(headers["Authorization"].split()[1]),
+                             b"monitoring-supervision:" + b"t"*32)
+            self.assertTrue(https.call_args.kwargs["context"].check_hostname)
+            self.assertNotIn(b"t"*32, body)
+            for drift in (dict(host="other.invalid"), dict(port=8000), dict(key="other")):
+                other = dict(target, **drift)
+                with self.assertRaises(PermissionError):
+                    send_once(root, req, other, approved=encode([req, other]))
+            for code in (302, 401, 403, 503):
+                conn.getresponse.return_value.status = code
+                another = prepare(alert, "operator", "apprise-api")
+                self.assertEqual(send_once(root, another, target, approved=encode([another, target])), "failed")
+            conn.getresponse.side_effect = TimeoutError
+            another = prepare(alert, "operator", "apprise-api")
+            self.assertEqual(send_once(root, another, target, approved=encode([another, target])), "unknown")
+            with self.assertRaises(FileExistsError):
+                send_once(root, another, target, approved=encode([another, target]))
+            self.password.rename(self.password.with_name("kuma-weekly"))
+            another = prepare(alert, "operator", "apprise-api")
+            self.assertEqual(send_once(root, another, target, approved=encode([another, target])), "failed")
+            self.assertEqual(conn.request.call_count, 6)
+            backup = dict(target, host="backup.invalid", actor="backup", role="backup")
+            alternate = prepare(dict(alert, role="backup"), "backup", "apprise-api")
+            conn.getresponse.side_effect = None
+            conn.getresponse.return_value.status = 202
+            self.assertEqual(send_once(root, alternate, backup, approved=encode([alternate, backup])), "accepted")
+            self.assertNotIn("Authorization", conn.request.call_args.args[3])
             self.assertEqual((method, path), ("POST", "/notify/apprise"))
             self.assertEqual(json.loads(body)["type"], "failure")
             self.assertEqual(json.loads(json.loads(body)["body"]), req)
@@ -126,6 +165,31 @@ class Proof(unittest.TestCase):
             reminder("ntp", *args, now=2000000000)
         with self.assertRaises(ValueError):
             reminder("ntp", "W-021", "2026-12-18T18:00", "Review", now=0)
+
+    def test_local_sleep_and_pending(self):
+        from checkin import reminder
+        from cleanup import pending
+
+        def at(when, urgent=False):
+            return reminder("Netdata", "W-051", when, "Review", now=0, urgent=urgent)
+
+        old = at("2026-12-20T03:05-06:00", True)
+        new = at("2026-12-20T09:05+00:00")
+        self.assertNotEqual(old["id"], new["id"])
+        self.assertEqual(new["when"]["at"], "2026-12-20T13:15:00")
+        for hour in ("00:00", "06:59"):
+            self.assertEqual(at(f"2026-12-20T{hour}-06:00"), new)
+        for hour in ("07:00", "23:59"):
+            self.assertIn(hour, at(f"2026-12-20T{hour}-06:00")["body"])
+        self.assertEqual(at("2027-03-14T01:00-06:00")["when"]["at"], "2027-03-14T12:15:00")
+        self.assertEqual(at("2027-11-07T01:15-05:00")["when"]["at"], "2027-11-07T13:15:00")
+        saved = dict(old, owner="apprise", updated=1, enabled=True, runs=0, next=1797757500)
+        receipt = dict(config="apprise", project="Netdata", action="W-051",
+                       step="Review", created=saved, closed=False)
+        self.assertEqual(pending([saved], receipt, 1), old["id"])
+        for rows in ([], [saved, saved], [dict(saved, body="edited")], [dict(saved, runs=1)]):
+            with self.assertRaises(ValueError):
+                pending(rows, receipt, 1)
 
     def test_cleanup_requires_closed_owned_success(self):
         from checkin import reminder
