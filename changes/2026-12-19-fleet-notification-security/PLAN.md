@@ -3,7 +3,10 @@
 Notification owns the [fleet procedure](../../apprise-api/docs/FLEET_SENDERS.md).
 Keep existing HTTP and SMTP consumers operating through migration.
 Never silently fall back or replay a send. Reconcile uncertain delivery
-before recovery. Require separate authority for live checks and sends outside AC-005.
+before recovery. Use [standing authorization for required test sends](../../../personal-codex-skills/templates/engineering-methodology.md#required-test-sends).
+Use [standing authority](../../../personal-codex-skills/templates/engineering-methodology.md#operational-authorization)
+for necessary read-only checks across local and live systems. Keep AC-005
+reminders and other operational effects within their own authority.
 
 - AC-001. Nautobot weekly first. Require [Caddy W-015](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/WORK.md)
   edge acceptance, verified client installation and confirmed delivery.

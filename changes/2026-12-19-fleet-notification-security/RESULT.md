@@ -67,7 +67,7 @@ to reviewed HTTPS identities. No onboarding in this assessment.
 | --- | --- | --- |
 | Nautobot W-015 | [Weekly checker](../../../homelab-server-configs/Nautobot/ansible/scripts/check-releases.py) | HTTPS candidate on j2-svpi4mf, staged identity. First cutover awaits Caddy acceptance. Reconcile installed version and route before assuming direct traffic stopped. |
 | Monitoring W-022 | [Incident delivery](../../supervision/delivery.py) and [route policy](../../supervision/README.md) | Proposed HTTPS from j2-svpi3bmf after weekly acceptance. Verify authenticated receipt, observer loss and escalation. The STARTTLS branch is a capability, not evidence of an active SMTP client or approved fallback. |
-| Caddy and Keepalived [W-030](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/WORK.md) | [Queue](../../../homelab-server-configs/Caddy/scripts/caddy-apprise-enqueue.sh) and [worker](../../../homelab-server-configs/Caddy/scripts/caddy-apprise-delivery-worker.sh) | pihole0 and pihole00 share one HTTP design. Cover sync failure, Keepalived transitions and Pi-hole web failure and recovery. Preserve the durable queue and prove alert delivery during proxy failure. |
+| Caddy and Keepalived [W-030](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/WORK.md) | [Transport selection](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-030-transport-selection) | Keep direct TCP 8000 on both hosts. [Offline authentication passed](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#authenticated-backend). [Current sidecar verified](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-030-coordinated-readiness). No new verifier mount. Keep 8000 until worker migration and obtain [W-061 retirement or exception](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#legacy-retirement) before restriction. The [review package](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#coordinated-review-package) includes the current and proposed unit and policy. Notification owns native mount validation, enforcement after both edges and restoration before credential withdrawal. Caddy W-060 owns certificate alert independence and W-059 owns queue recovery. |
 | Nautobot [W-031](../../../homelab-server-configs/Nautobot/docs/ROADMAP.md#operational-follow-ups) | [Recurring delivery](../../../homelab-server-configs/Nautobot/ansible/scripts/recurring_delivery.py) and [contract](../../../homelab-server-configs/Nautobot/manifests/recurring-protection.yaml) | Direct HTTP on j2-svpi4mf. Change the pinned schedule bundle validator and manifest together. Preserve unattended protection and recovery. Keep separate from the weekly identity. |
 | NTP [W-018](../../../homelab-ntp/changes/2026-12-09-source-upgrades/WORK.md#w-018-secure-release-notifications) | [Release check](../../../homelab-ntp/ntpsec/operations/source-upgrade/release_check.py) | Direct HTTP. Determine which NTP nodes run it and qualify the timer, failure and update notices with a dedicated credential. |
 | Monitoring W-035 | [Kuma release check](../../../homelab-monitoring-observability/uptime-kuma/operations/application-upgrade/release.py) | Direct HTTP on j2-svpi3bmf. Migrate the weekly job separately from supervision. Exercise the update path even if normal checks are quiet. |
@@ -1136,7 +1136,7 @@ established delivery.
 | APT | Both daily timers active. The pre-install apt-listchanges 3.24 hook uses the pager profile, text email to root and sbin sendmail. Classify normal change reports explicitly to avoid marking them as root failures. Qualify large and split reports. The separate post-invoke hook calls Needrestart 3.6. Its optional 600-mail session hook requires missing /usr/bin/mail. Determine whether user-session mail is wanted before adding a frontend. No active unattended-upgrades mailer observed. |
 | Cron and administrative mail | Pi-hole maintenance, Munin node (explicit root), PHP, e2scrub and system run-parts can produce cron output. Root also schedules Webmin. Preserve job identities, deliberate suppression and root error handling. Sudo mail_badpass is configured. Check its effective mailer path on each host without inducing an authentication failure. |
 | Webmin | Scheduled package mail targets the same external destination as the legacy fallback. Installed mailboxes mode 3 resolves sendmail through PATH. No explicit account selection was established. Set the scheduled report recipient to the fleet report address. Verify Webmin resolves sendmail through the default apprise account under its runtime identity. Preserve the schedule and avoid global wrappers. |
-| HA and proxy alerts | Keepalived invokes its queue hook. Caddy worker path and timer, certificate and web health timers and sync failure hooks belong to W-030. A legacy failover script reference exists. Reconcile reachability under W-030. Do not change these HTTP paths, queues or virtual addresses during mail enrollment. |
+| HA and proxy alerts | Keepalived invokes its queue hook. Caddy worker path and timer, certificate and web health timers and sync failure hooks belong to W-030. [W-030 found the legacy hook outside the active configuration](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#legacy-callers). Do not change these HTTP paths, queues or virtual addresses during mail enrollment. |
 
 The named apprise account already uses the fleet hostname-based sender
 and unauthenticated Mailrise SMTP on port 8025. This crosses hosts.
@@ -1237,19 +1237,25 @@ No additional package or service action, publication or test send approved.
 
 ## W-044 Delivery evidence
 
-December 20 registration. Reuse these findings without reopening unrelated
-work. Service owners retain implementation, recovery and acceptance.
+December 21 offline reconciliation. Retry a proven pre-submission failure
+with bounded attempts and the same event identity. Once a request may have
+left the sender, retain it across restarts and compare provider and destination
+evidence. An API status, durable local marker and human acknowledgement answer
+different questions. No automatic resend on ambiguity. Aaron decides any
+exception or separately scoped recovery with the owning service.
 
-| Source | Decision evidence still needed |
+| Case | Evidence and recovery decision |
 | --- | --- |
-| [W-036](#w-036-read-only-verification) and [W-043](#w-043-discord-evidence) | Six HTTP 424 responses coexisted with four Discord posts. Reconcile per destination and preserve unknowns without replay. |
-| [W-037](#w-037-windows-synchronization-assessment) | Scripts to distinguish a new event from an accepted event whose state write failed, including scheduler restart. |
-| [W-038](#w-038-svmf-container-update-sender) | Notification to distinguish safe connection retries from partial or uncertain POST outcomes across runs. |
-| [W-039](#w-039-munin-and-ntpviz-local-smtp) | Monitoring to preserve the single attempt after SMTP 450 despite arrival. A later status flag cannot settle the earlier event. |
+| [Kuma W-036](#w-036-read-only-verification) and [W-043](#w-043-discord-evidence) | Six HTTP 424s. Four Discord posts (one DOWN and three UP), two DOWN absent in the window. Pushover and Mailgun each logged six connection errors. No unique monitor mapping or human acknowledgement. Monitoring must preserve the original events and verify independent coverage. No replay of the six or inferred per-monitor resend. |
+| [Windows W-037](#w-037-windows-synchronization-assessment) | The [handler](../../../homelab-scripts/windows/wsl-code-directory-sync/github_reposync_apprise_notify.ps1) saves the processed key after HTTP 200. A failed save or scheduler restart can repeat an accepted event. Installed keys do not prove downstream receipt. Scripts must persist an attempt before submission, reconcile the same key after restart and distinguish a new completion, including overlap. No task rerun to recover a missing key. |
+| [Container updates W-038](#w-038-svmf-container-update-sender) | The [sender](../../apprise-api/scripts/notify-container-updates.sh) retries non-200 and transport errors alike. A delivery label records API success only. Notification must distinguish a failed connection from timeout or partial delivery and preserve unresolved identity across scheduled runs. No provider receipt inferred from the label. |
+| [Munin W-039](#w-039-munin-and-ntpviz-local-smtp) | The [sender](../../../homelab-monitoring-observability/Munin/scripts/ntp_mailrise.py) makes one SMTP submission. The problem returned 450 despite confirmed arrival. Recovery also arrived. Preserve both, do not resubmit. Monitoring must keep distinct problem and recovery evidence because the last-attempt flag can be overwritten. |
 
-Return the common decision and unresolved cases to each source. W-045
-and W-046 cover the separate risk that no submission occurs at all.
-No new delivery evidence or retry authorization.
+[Caddy W-059](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-059-offline-engineering)
+applies the same rules to a separate queue. It supplies no missing receipt
+for these four cases. Keep W-044 open until the owners verify handling or
+Aaron accepts an explicit exception. W-045 and W-046 cover failures before
+a submission exists. No production action, send or retry authorized here.
 
 ## W-040 installed profile verification
 
@@ -1385,3 +1391,416 @@ Use the [reminder procedure](../../supervision/README.md#timed-operator-check-in
 to reconcile scheduler and Discord before cleanup. The reminder cannot
 resume Codex. Continue read-only verification within scope. No job replay,
 test or preferred change. Keep W-011 held until standby acceptance.
+
+## W-040 December 21 review
+
+**Partial. Standby delivery not accepted.** Notification returned the
+[hold to Foundation W-011](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-standby-delivery-decision).
+December 21, 2026 CST. Pinned SSH confirmed standby and relay identities.
+Both resolvers returned the expected standby A and AAAA records over
+IPv4 and IPv6 in eight current lookups. These do not establish continuous
+DNS health during the jobs.
+
+| Event | Evidence | Limit |
+| --- | --- | --- |
+| Needrestart 05:30 | Cron launched the guarded producer at 05:30:01. The transient unit finished and deactivated successfully. No residual guard directory. | The failure text in the cron command is conditional. No retained producer receipt or attributable SMTP result. Five shared Apprise successes and five Discord posts cannot identify this sender. |
+| Webmin 07:51 | Cron invoked the update job at 07:51:01. The session closed at 07:51:05. Action 2 and the fleet recipient were present. | No job exit or report decision established. No Mailrise or Apprise entries in the 07:50–08:01 window and no matching Discord post. |
+| Check-in 08:15 | Unchanged receipt fields, one successful scheduler run at the expected due time, no next occurrence or competing run. One Discord DNS check-in at 08:15:00 matched the receipt. | Routine channel delivery confirmed. Human reading and other destinations unverified. [W-028 verified retirement](#w-028-december-21-retirement) after this review. |
+
+Mailrise logged one unconfigured legacy recipient at 05:30:05. It
+matched neither standby fleet route. No sender was identified. W-034
+owns source attribution from existing records before listener changes.
+Do not assign the rejection to either Pi-hole by timing alone.
+
+W-040 remains open. At the next naturally generated report, correlate
+the producer decision, SMTP result, relay and destination separately.
+A quiet run cannot qualify delivery. SMART, APT and failure routes
+remain unobserved here. No replay, send, scheduler edit or host change.
+Notification retains private markers and readback under
+`pihole-w040-review.PQ81lLgO` through delivery disposition and W-028
+retirement. Preserve the original creation receipt.
+
+## W-028 December 21 retirement
+
+The initial preview used the response envelope instead of its limits
+object and stopped before deletion. After checking the response shape,
+Notification preserved the creation receipt and recorded closure in a
+private copy. The cleanup preview matched only the W-040 receipt.
+The host boot, definition, successful execution and full scheduler
+snapshot matched again immediately before the exact-ID deletion.
+The scheduler returned HTTP 204. Readback confirmed absence, unchanged
+boot and three unchanged other definitions. Usage fell from four to
+three of 100. Retain the preview and retirement receipt with the W-040
+review through delivery disposition. No further action for this check-in.
+
+## W-034 recurring recipient rejection
+
+Mailrise rejected the same legacy destination at 05:30:05 CST on each
+of December 18–21. Three occurrences predate standby enrollment on
+December 20 in the afternoon. The error has no peer marker. Neither
+timing nor the recipient identifies a sender. The standby producer
+unit finished before the last rejection. Its configured report and
+failure recipients differ from the rejected address.
+
+Notification owns attribution. Compare existing sender-side 05:30
+receipts with the effective recipient and selected transport, starting
+with the [fleet sender inventory](../../apprise-api/docs/FLEET_SENDERS.md). Require a
+matching rejection and source before assigning a correction. If those
+records are unavailable, scope the smallest observation of a natural
+submission with the sender owner. No retry or listener change.
+Keep the private comparison with the W-040 evidence through W-034
+disposition. This finding neither proves nor disproves standby delivery.
+
+## W-040 controlled Needrestart report
+
+December 21, 2026, 11:10:48–49 CST. Aaron authorized one labeled
+standby test. The installed reporter matched the fleet renderer and
+the account configuration matched source. Verified the sendmail link,
+root override absence and running relay services. The installed
+`--test-notification` branch exited zero with no stderr. It bypasses
+the scan and uses the reporter’s normal send function. No retry.
+
+One Apprise request in the surrounding window returned HTTP 200.
+Apprise reported Discord and Pushover sends. Discord history showed
+one matching Mailrise and Apprise post within the invocation. The reader
+does not expose the subject. No Mailrise error appeared. Accept the
+direct Needrestart test path through Discord. No human acknowledgement
+or independent device receipt established. This cannot identify a
+05:30 message or exercise cron error handling.
+
+Webmin's installed package updater exposes debug handling, with no
+equivalent test-only option found. Never invoke it as a mail probe.
+[Foundation W-011](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-controlled-report-return)
+still needs the remaining delivery and HA evidence.
+
+## W-034 Pi 4 attribution
+
+**Probable source of the recurring rejection: cron on j2-svpi4mf.**
+The December 21 comparison covered both Pi-holes, both NTP nodes,
+svmf, the Pi 3 and Pi 4 monitoring hosts and the Jetson. Pinned reads
+compared the exact rejected address privately with active Needrestart
+settings and aliases. The Pi 4 has two distinct paths.
+
+- The reporter targets the fleet address directly. Its bare root cron
+  entry has no MAILTO or successful-output suppression. The reporter
+  prints routine diagnostics. Cron can mail that output to root even
+  when the direct report succeeds.
+- Sendmail resolves to msmtp. Its default selects Apprise via Mailrise.
+  The only active alias is a fallback to the exact rejected recipient.
+  The schedule, reporter, aliases and account files predate December 18.
+  The preferred Pi-hole also uses the legacy recipient but defaults
+  to Mailgun. The relay host has a matching fallback but its Needrestart
+  schedule specifies fleet recipients.
+
+On December 19, 20 and 21 the longer root cron session ended within
+four milliseconds after each Mailrise rejection by recorded clocks.
+December 18 had no matching Pi 4 journal records. No source address,
+message ID, clock offset measurement or sender transaction log links
+the events conclusively. Do not attribute by timing alone.
+
+Notification owns correlation. Seek a source-tagged SMTP rejection
+or an independently recorded sender result at the next natural event.
+Server Configs owns qualification against the [fleet schedule](../../../homelab-server-configs/Needrestart/scripts/needrestart_check)
+and [alias policy](../../../homelab-server-configs/msmtp/docs/FLEET_AUDIT_STANDARDIZATION_PROMPT.md).
+Review other alias users before changing shared defaults. Verify routine
+output suppression, direct delivery and failure reporting separately.
+No change to the listener, alias file or cron job was made.
+
+Notification retains private comparisons and test markers under
+`notification-w034-w040.WLRaK4st` through both dispositions.
+
+## W-034 Pi 4 offline qualification
+
+The Pi-hole fixture changes the default account and replaces a legacy
+reporter. The Pi 4 already selects Apprise and has a fleet report address.
+Reuse the isolated SMTP sink to compare the bare job with the fleet cron
+shell and vary aliases independently. Stop after observing envelopes,
+success suppression, failure output, overlap and reversal. This cannot
+identify a historical SMTP peer or certify installed consumer settings.
+
+December 21. **Pass for the standalone candidates.** The
+[Pi 4 procedure](../../../homelab-server-configs/msmtp/docs/PI4.md)
+used real msmtp 1.8.28-3 in an isolated container. The bare reporter
+produced routine output that the simulated cron submission routed to
+the legacy fallback. With the fleet shell and unchanged fallback, a
+quiet scan produced no mail and a failure preserved status 7 and both
+failure signals. With the proposed aliases, the report case produced
+one direct envelope and no cron output. Contention returned nonzero
+with a diagnostic and no producer mail.
+
+Root moved to failures and another local user to reports. Explicit
+report envelopes for representative APT, SMART and Webmin callers
+stayed on the report route. An explicit external address remained
+external at the default relay. Named Mailgun selected TLS in pretend
+mode with a dummy secret. Alias restoration recovered the old routing.
+Both Pi-hole regression profiles passed.
+
+The sink records addresses and accepts them. It cannot reproduce the
+actual rejection or establish consumer delivery. No installed user or
+application audit, daemon scheduling, guard acceptance or target change
+occurred. Prioritize the schedule independently. Before changing aliases,
+Server Configs must reconcile each consumer, especially ordinary reports
+addressed to root. Notification retains attribution and delivery checks.
+
+## W-040 Webmin GUI test
+
+The earlier review checked only the package updater. Webmin 2.680 in the
+retained package includes the [GUI mail test](../../../homelab-server-configs/msmtp/docs/PIHOLE.md#webmin-mail-transport-check).
+The form invokes test_sendmail.cgi, which calls send_text_mail and then
+send_mail. The package updater calls send_mail separately. Verify the
+installed GUI and transport, then reconcile a labeled report with the
+relay and destination. Keep scheduled report and cron failure evidence
+separate. The offline review did not contact Webmin or send a message.
+
+## W-040 standby access hold
+
+December 21, 2026, 11:30 CST. **Live checks blocked before submission.**
+The shell could not resolve the standby or relay names and denied the
+standby SSH socket before connection. The isolated browser tab request
+required unavailable tool approval. No login or send occurred. Discord
+history was readable but there was no new submission to correlate.
+The [prior Needrestart test](#w-040-controlled-needrestart-report) stands.
+The [offline checks](#w-040-offline-qualification) cover failure output
+and representative envelopes only. Neither a service outage nor a failed
+delivery was established.
+
+Resume with existing access from a network-enabled workstation session.
+Verify the standby identity and current routes before sending. Use the
+[Webmin form](../../../homelab-server-configs/msmtp/docs/PIHOLE.md#webmin-mail-transport-check)
+and a distinct labeled cron diagnostic. Correlate each with the relay
+and destination. Distinguish a synthetic MAILTO submission from an
+observed daemon-generated diagnostic. Do not force an update or a scan
+failure. Keep package reporting separate. Reconcile ambiguous results
+before retrying. [Foundation W-011 remains held](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-standby-access-hold).
+
+## W-040 standby routing decision
+
+December 21, 2026 CST. **Pass for standby mail routing.** Return to
+[Foundation W-011](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-standby-routing-return).
+This resolves the access hold. Retain the earlier scheduled launch
+observations and direct Needrestart test. The December 21 check-in
+remains retired.
+
+Pinned SSH confirmed the standby identity. The installed Webmin 2.680
+test and package updater share the mail delivery function. Verified the
+package recipient, active guarded job, report and failure destinations,
+sendmail link, Apprise default and relay services. The browser connector
+lacked Chrome. Aaron signed in privately using isolated Chromium.
+Direct page navigation returned a security warning. Navigation through
+the authenticated Webmin Configuration menu worked. Verified the
+standby hostname, used only the test form, logged out and closed the browser.
+
+| Controlled send | Local result | Relay and channel |
+| --- | --- | --- |
+| 11:35:12 Webmin | Sending Email reported the labeled message sent to the configured fleet report destination. | One Apprise HTTP 200 with Discord and Pushover send markers. One matching DNS and Mailrise Discord post at 11:35:13.080. |
+| 11:36:17 cron diagnostic | Root invoked the installed sendmail link once with the cron binary’s arguments and the actual job MAILTO. Exit zero, empty stderr. | One Apprise HTTP 200 with Discord and Pushover send markers. One matching DNS and Mailrise Discord post at 11:36:17.570. |
+
+No Mailrise errors appeared in either window. The second post's FAILED
+marker is consistent with the synthetic failure text. It does not prove
+provider severity. Discord evidence covers time and topic correlation.
+No human reading or independent Pushover device receipt was established.
+The attempts to locate Mailrise parser code did not establish its suffix
+implementation. The actual failure address delivered successfully.
+
+Current paired checks found six active services per host, all four VIPs
+on preferred and none on standby. Both nodes and shared DNS returned the
+expected proxy records in all 24 UDP/TCP and IPv4/IPv6 checks.
+This is point-in-time evidence. No failover or recovery exercise occurred.
+
+No job was added, replayed or forced to fail. The test covers cron mail
+routing, not native daemon generation. The GUI test does not attribute
+the earlier scheduled package event. Reconcile actual events when
+available. Keep SMART, APT and other unobserved consumers separate.
+Notification retains private timing, routing and continuity markers in
+`w040-live.GzHiW6RM` until both host reviews and W-033 disposition.
+
+## W-040 preferred handoff
+
+December 21. [Foundation W-011](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-preferred-guard-acceptance)
+accepted native guard enforcement. Cold return remains with W-016.
+Server Configs can qualify mail without interrupting either peer. Check
+the preferred original /etc/cron.d/needrestart, both sendmail paths,
+aliases, APT and Webmin producers. Preserve SMART and external Mailgun
+routing. Prove exact recovery and one job under the [Pi-hole procedure](../../../homelab-server-configs/msmtp/docs/PIHOLE.md).
+The standby installer excludes preferred. No preferred deployment approved.
+
+## W-041 Pi 4 notification still active
+
+December 21, 2026. Aaron reported an Apprise SelfTest notification at
+13:09 CST. The j2-svpi4mf journal records the matching JMicron NVMe
+log count increase at 13:09:33 and successful hook submission one second
+later. On December 19 the same count returned to zero at the next poll.
+That cleared the warning state. The alert rule remained enabled.
+
+Read-only inspection confirmed the inherited DEVICESCAN mail rule,
+Debian runner and 10mail hook. One physical USB disk was visible. The
+retained journal did not establish the full registered device list.
+The installed 7.5 package matches the [pilot baseline](../../../homelab-server-configs/smartmontools/docs/PRODUCTION_BASELINE_REVIEW.md).
+No matching kernel storage errors appeared from 13:00 through inspection
+and the ext4 error count was zero. The [bridge log caveat](../../../homelab-server-configs/smartmontools/docs/JMICRON_NVME_PROFILE.md#self-test-log-interpretation-on-affected-bridges)
+remains relevant. Neither disk failure nor a parsing artifact is confirmed.
+No self-test, device command, send or configuration change occurred.
+
+Storage owns retirement. DEVICESCAN covers more than this warning class.
+Verify device and alert scope before changing it. Preserve other warnings,
+disk monitoring, the shared recipient and both Pi-hole senders. Check the
+next natural poll for persistence independently. Retain private Pi 4
+journal and configuration evidence through retirement verification.
+
+## W-041 pilot mail retirement
+
+December 21. Aaron requested retirement of the reported Pi 4 notification
+while retaining monitoring and unrelated warnings. Storage matched the
+reported drive to the private smartd state and confirmed the sole active
+Debian mail hook. The [pilot exception](../../../homelab-server-configs/smartmontools/docs/ALERT_DELIVERY.md#pi-4-pilot-exception)
+now suppresses only SelfTest for this host, recipient and drive. This
+includes genuine increases of that class. Review the journal separately.
+
+The first apply saved the original but compared the hook inode with
+the configuration inode. Independent readback confirmed the unchanged
+hook and matching private backup. The corrected check bound the actual
+hook. Atomic replacement and readback passed. The service retained its
+PID, start time and boot. Policy and runner identities were unchanged.
+Seven checks on the actual hook substituted the final mail command.
+Only the selected warning was quiet. Health, error count, log read
+failure, another address, another disk and missing identity still reached
+the mail command. No send, disk command, restart or reload was needed.
+
+The next natural event provides live confirmation. No new recipient
+receipt is claimed. Storage retains private Pi 4 inspection, decision,
+backup and readback evidence through the next hook upgrade or reversal.
+The underlying JMicron log interpretation remains a storage question.
+
+## W-040 preferred qualification
+
+December 21. Server Configs qualified the
+[preferred transaction](../../../homelab-server-configs/msmtp/docs/PIHOLE.md#preferred-transaction)
+after standby delivery and [native guard acceptance](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-preferred-guard-acceptance).
+The earlier preferred test copied files directly. It could not verify
+that the real installer would restore the old cron name after interruption.
+The shared standby helper now requires explicit preferred selection,
+binds receipts to host, boot and kernel and handles a removed file.
+
+Read-only inspection of j1-svpihole0 confirmed one legacy 05:30 job,
+the 2712 kernel, the expected account directives and alias shape,
+APT news to root, Webmin action 2 at 03:57 and the SMART hook.
+The msmtp binary matched its package. Webmin and crontab search paths
+resolve to msmtp. Sudo uses the sbin mailer. There is no lib link.
+The first Webmin check used the general configuration. The mailboxes
+configuration confirmed selector 3. Munin cron explicitly uses root,
+so its diagnostics will follow the failure alias. No conflicting external
+caller appeared in the inspected paths. Dynamic callers remain possible.
+No credential contents were read or password lookups executed on the host.
+
+The [network-isolated suite](../../../homelab-server-configs/msmtp/tests/pihole_offline.py)
+exercised the nine preferred changes at ten recovery boundaries, including
+the gap between filenames. It restored originals, metadata and prior
+absence. Wrong host, boot drift, conflicting files, concurrent edits and
+replay were rejected. Standby passed nine boundaries. Pi 4 regression
+passed. Local SMTP envelopes covered reports, failures, aliases and SMART.
+Explicit Mailgun selection used a dummy credential in pretend mode.
+
+This qualifies the transaction against the inspected layout. No host
+writes, live sends or deployment occurred. Server Configs retains the
+private December 21 preferred inspection and test receipts through
+enrollment review. Review the exact bundle, pair, original files and
+quiet window before seeking deployment approval. After deployment check
+the installed guard, one loaded job, actual routes and delivery. Preserve
+the separate natural report review. W-016 does not block this mail change.
+
+## W-040 preferred release review
+
+December 21, 2026 CST. Server Configs prepared one preferred-only
+candidate for j1-svpihole0. Both Pi-holes share the
+[fleet target](../../../homelab-server-configs/msmtp/docs/PIHOLE.md#fleet-target).
+Compared with the deployed standby bundle, only the transaction helper
+changed among the eleven runtime sources. The live standby account,
+aliases, policy, reporter, guard, cron file and SMART hook matched the
+seven shared outputs by content. Webmin and APT report recipients
+matched. Keep maintenance times staggered. Preferred retires the old
+cron name and installs the same guarded 05:30 job. No new local link.
+[Foundation W-005](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/WORK.md#mail-frontend-convergence)
+retains package ownership on both hosts. Caddy cold start remains independent.
+
+At 15:29–15:31 both pinned hosts had stable boots, active services,
+successful sync results and expected four/zero ownership. Direct and
+shared dual-stack DNS and HTTPS passed. No conflicting writer appeared.
+Webmin runs at 03:57 and 07:51, and the next APT timers were after 21:00.
+The initial default SSH account failed. The documented pi account worked.
+A quoting error interrupted the first writer check. A clean read confirmed
+the writer and baseline results. Repeat admission at execution.
+
+The private December 21 W-040 preferred review archive binds the
+preferred baseline, runtime list and execution review. Server Configs
+retains it with the inspection receipts through acceptance and recovery
+review. Foundation verification passed before and after sealing for 21
+manifest entries. The verifier checks provenance and integrity. It cannot
+establish live safety or delivery. Reviewed phase commands invoke the
+bound helper with explicit preferred selection. The transaction tests
+covered interrupted recovery and all 25 guard tests passed.
+
+Aaron owns one attended deployment decision. Before staging verify the
+retained identity, console fallback, both peers, current boot continuity
+within the operation, originals and at least 30 minutes clear of writers.
+Follow the [transaction and recovery procedure](../../../homelab-server-configs/msmtp/docs/PIHOLE.md#preferred-transaction).
+Check one loaded job, guard diagnostic, protected external mail,
+Webmin, Needrestart and cron submission, relay and receipt. Reconcile
+uncertain delivery before retry. Return evidence to W-005 and W-033.
+Natural reports remain event-triggered. No host changes or sends occurred.
+
+## W-040 preferred deployment
+
+**December 21, 2026 CST. Preferred mail installed and controlled routing
+accepted. Scheduled execution remains open.** Aaron approved one attended
+release and conditional recovery. Server Configs consumed the
+[reviewed candidate](#w-040-preferred-release-review) on j1-svpihole0
+at 15:38. No recovery, replay, package operation, restart or HA change.
+The private seal, admission and standby comparison passed. The saved
+receipt matched the original and candidate checks. All nine changes
+verified. Both hosts now use the same seven fleet files and report
+destinations. Webmin maintenance stays staggered.
+
+The installed diagnostic accepted the kernel and guard with a 29.36 MiB
+scan peak under the 96 MiB limit. All 221 rounds per target passed for
+preferred, standby and shared DNS and HTTPS. Final checks confirmed
+stable boots, healthy synchronization and four preferred VIPs. Cron
+was active with one canonical job at 05:30. No explicit reload marker
+was found. Confirm daemon pickup from the next launch.
+
+| Controlled check | Preferred result | Discord correlation, CST |
+| --- | --- | --- |
+| Webmin 2.680 test form | Report address confirmed, GUI reported sent | 15:40:15.951 |
+| Needrestart built-in test | Exit zero, empty stderr, no producer scan | 15:40:31.709 |
+| Synthetic cron diagnostic | Installed sendmail and actual MAILTO, exit zero, empty stderr | 15:40:40.077 |
+
+Each window contained one Apprise HTTP 200, Discord and Pushover send
+markers and a single matching Discord timestamp. No Mailrise errors
+appeared. Only Needrestart had topic markers. The synthetic diagnostic
+carried a failure marker. Correlation does not prove exact message
+content, Pushover device receipt, a natural failure or scheduled output.
+Return both controlled routing results to W-033 and
+[Foundation W-005](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/WORK.md#mail-frontend-convergence).
+Package ownership and Caddy cold start remain separate.
+
+Server Configs retains the December 21 preferred review archive and
+private W-040 live receipts under `w040-preferred.XRhLSNDi/live`
+through acceptance and explicit disposition. Preserve root-only
+`/var/lib/w040-preferred-source` and `/var/lib/pihole-w040` on preferred
+for verification and recovery review. Do not replay. The browser connector
+lacked Chrome. W-040 used isolated Chromium, signed out, closed it and
+retired `.local-workspaces/w040-preferred-browser` after receipt readback.
+
+### December 22 preferred review
+
+Aaron to resume Codex at 08:15 CST without console attendance. Notification
+to inspect retained Webmin 03:57 and Needrestart 05:30 evidence, including
+cron launch, guard outcome and any submissions. Match relay and destination
+only for generated mail. Persistent journal history covers the interval.
+If missed, inspect promptly and retain any gap for the next natural event.
+No replay. Return results to W-005 and W-033.
+
+W-028 verified one enabled Apprise check-in, full readback, capacity
+and exact 14:15 UTC occurrence. The private creation receipt is in the
+live evidence directory. Delivery remains unconfirmed. Reconcile the
+scheduler and Discord before [retirement](../../supervision/README.md#retire-completed-codex-reminders).
+The reminder does not start Codex.

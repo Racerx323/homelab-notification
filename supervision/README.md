@@ -77,7 +77,8 @@ backup route survives loss of the primary backend.
    route. Apprise requires a private configuration key and verified HTTPS.
    Mailrise requires sender, recipient and verified STARTTLS. Do not use a
    plaintext fallback. Verify backend access restrictions separately.
-2. Only after explicit send approval, retain the reviewed
+2. Confirm authority for the send. Required engineering tests have standing
+   authorization. Incident activation still needs its own approval. Retain the reviewed
    `encode([request, target])` privately and pass those bytes as
    `approved` to `send_once(directory, request, target, approved=...)`.
    This comparison detects drift. The caller owns authorization. Keep
@@ -129,7 +130,9 @@ This includes inventory, creation, scheduled delivery, verification,
 rescheduling and retirement without another prompt. Use only the existing
 `apprise` configuration for Aaron's Pushover, Discord and Mailgun email.
 Exclude custom URLs, tags, templates, attachments, other recipients,
-test sends, recurring schedules and unrelated, disputed or edited records.
+recurring schedules and unrelated, disputed or edited records.
+[Required test sends](../../personal-codex-skills/templates/engineering-methodology.md#required-test-sends)
+have their own standing authorization. They do not activate incident response.
 
 Use the established host-key-pinned SSH connection to svmf. Verify
 J1-SVMF and bind its boot for the operation. Run the HTTP client on svmf,

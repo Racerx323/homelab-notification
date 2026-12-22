@@ -1,8 +1,11 @@
 # homelab-notification instructions
 
 Keep Apprise and Mailrise credentials and rendered service settings private.
-Separate local checks, API acceptance and recipient confirmation. Sending
-a test message requires explicit authority.
+Separate local checks, API acceptance and recipient confirmation. Aaron grants
+standing authorization for test sends required by the requested engineering
+work. Follow the global required test sends rule without asking again.
+Use standing authority for necessary online checks even after local work.
+Respect active read-only and no-send limits and the Proton Mail procedure.
 
 ## Validation and scope
 

@@ -1463,3 +1463,48 @@ sudo podman inspect apprise-api --format '{{json .HostConfig.Resources}}' | jq .
 
 See [the project overview](../README.md) and
 [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for additional guidance.
+
+## Candidate HA authentication
+
+Offline only. The [candidate sidecar](../templates/apprise-authenticated.Caddyfile)
+keeps the existing source, method, URI and TLS restrictions. Each proxy's
+POST must authenticate against its own two accounts. Only the bounded status
+GET remains credential-free for the two allowed addresses. Do not expand the
+source list independently of the matching authentication rules. Preserve
+the existing network guard and denial of anonymous requests.
+
+| Source | File under `/run/apprise-auth` | Distinct workload accounts |
+| --- | --- | --- |
+| 10.1.0.53 | `node-a.users` | worker-a and edge-a |
+| 10.1.0.54 | `node-b.users` | worker-b and edge-b |
+
+Generate four distinct passwords through approved custody. Each verifier
+file contains the two corresponding username and bcrypt pairs. Require
+separate accounts from the weekly sender. Prepare the two files on svmf
+under `/etc/apprise-sidecar/auth` with the same protected read access as
+the sidecar private key. The [installed unit](../templates/apprise-sidecar.service)
+does not mount this directory. Use [authenticated_unit](../scripts/validate_sidecar.py) on the reviewed
+service template to render the offline variant. It adds the read-only auth
+mount. Use the same module's `validate` with `authenticated=True` in a
+separately authorized admission. Check root:65532 directory mode 0710,
+file mode 0640 and effective UID 65532 access before use. Keep them
+outside certificate rotation state.
+
+On each proxy provision the [worker inputs](../../../homelab-server-configs/Caddy/docs/APPRISE_DELIVERY.md#candidate-installation-inputs)
+and one root:caddy 0640 file `/etc/caddy/private/apprise-edge.header`
+containing a single Caddy `header_up Authorization` directive with the quoted
+Basic value for the node's edge account. No other file may match the
+edge import. Keep this directory root:caddy 0750. Treat the directive as
+trusted configuration. Keep admin output and adapted JSON private. The
+restricted finalizer cannot read this secret. Check its empty wildcard
+behavior separately from mandatory serving-process access.
+
+Require both edge clients to replace the weekly authorization before
+enforcing the backend policy. Verify the current sidecar strips headers
+throughout transition. Confirm the new sidecar denies unauthenticated and
+wrong-node POSTs, permits both valid accounts per node, and never forwards
+Authorization or Proxy-Authorization. Recheck these controls on rotation.
+Coordinate verifier and client replacement with recovery access retained.
+Restore the prior sidecar before removing required edge credentials on
+rollback. Keep worker queues stopped through outcome reconciliation.
+No published listener or weekly sender change is authorized.

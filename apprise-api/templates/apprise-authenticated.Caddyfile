@@ -1,0 +1,53 @@
+{
+	admin off
+	persist_config off
+	auto_https off
+	servers {
+		protocols h1 h2
+		strict_sni_host on
+	}
+}
+
+https://apprise-backend.local.theama.co:8443 {
+	tls /certs/current/fullchain.pem /certs/current/privkey.pem
+
+	@notify {
+		remote_ip 10.1.0.53 10.1.0.54
+		method POST
+		path /notify/apprise
+		expression `{http.request.orig_uri} == "/notify/apprise"`
+	}
+	@probe {
+		remote_ip 10.1.0.53 10.1.0.54
+		method GET
+		path /status
+		expression `{http.request.orig_uri} == "/status"`
+	}
+	handle @notify {
+		@node_a remote_ip 10.1.0.53
+		@node_b remote_ip 10.1.0.54
+		basic_auth @node_a {
+			import /run/apprise-auth/node-a.users
+		}
+		basic_auth @node_b {
+			import /run/apprise-auth/node-b.users
+		}
+		reverse_proxy apprise-api:8000 {
+			header_up -Authorization
+			header_up -Proxy-Authorization
+			lb_retries 0
+			transport http {
+				dial_timeout 2s
+				response_header_timeout 6s
+				keepalive off
+			}
+		}
+	}
+	handle @probe {
+		reverse_proxy apprise-api:8000 {
+			header_up -Authorization
+			header_up -Proxy-Authorization
+		}
+	}
+	respond 403
+}
