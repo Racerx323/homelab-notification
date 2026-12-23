@@ -797,7 +797,7 @@ at commissioning.
    destination paths. Stop on a conflict. Verify nft supports atomic
    table replacement. Do not flush host rules or edit Netavark tables.
 2. Place [ingress.nft](../templates/apprise-ingress.nft) and the
-   [Caddyfile](../templates/apprise-sidecar.Caddyfile) under
+   [Caddyfile](../templates/apprise-authenticated.Caddyfile) under
    `/etc/apprise-sidecar/` with those destination names. Install the
    [qualified local image ID](#build-the-restricted-caddy-image) in
    root-only `image.conf`. Never run the upstream image directly.
@@ -805,7 +805,7 @@ at commissioning.
    approved read-only certificate tree under `certs/current/` with
    `fullchain.pem` and `privkey.pem` readable by the dedicated runtime
    identity. Verify host and container permissions and key matching.
-3. Install the [sidecar unit](../templates/apprise-sidecar.service)
+3. Install the [rendered authenticated unit](#candidate-ha-authentication)
    under `/etc/systemd/system/`. Validate files and dependencies before
    activation. Under separate start authority the unit checks the image
    reference and loads the guard before every container start. A failed
@@ -899,7 +899,13 @@ capabilities dropped and no-new-privileges enabled.
    Run the derived Caddy version command before any TLS validation.
    Record the base digest, recipe hash, output identity and results
    privately. An unexpected result stops progression.
-4. After release approval, generate `image.conf` with one assignment
+4. Before installation, retain the verified derived image under a unique
+   local tag. Run `podman tag "$IMAGE_ID" "localhost/apprise-sidecar:$RELEASE"`
+   with the reviewed full ID and an unused release label. Confirm the
+   tag resolves to that ID. Keep it through rollback and verify it after
+   maintenance. Boot-time pruning removed the untagged image on svmf.
+   Keep the immutable ID in the unit configuration. Do not disable cleanup
+   globally. After release approval, generate `image.conf` with one assignment
    named `CADDY_SIDECAR_ID` containing only the approved full lowercase
    local ID. Verify it against the independent receipt. Stage the
    matching unit and image.conf together under separate authority.
@@ -909,7 +915,7 @@ capabilities dropped and no-new-privileges enabled.
 
 #### Prepare sidecar runtime storage
 
-For installation and upgrades use the [maintained unit](../templates/apprise-sidecar.service).
+For installation and upgrades use the [authenticated rendering](#candidate-ha-authentication) of the maintained unit.
 Podman 4.3.1 on svmf rejected the tmpfs owner option. Let systemd
 manage the root-only runtime directory on volatile /run. Before the
 guard loads, the unit uses GNU install to create data and config
@@ -1118,7 +1124,7 @@ The [edge certificate release](../../../homelab-server-configs/Caddy/docs/OPERAT
 is separate. Updating the proxies, Apache, Webmin or Netdata does not
 update the sidecar.
 
-On J1-SVMF, check the installed [unit](../templates/apprise-sidecar.service)
+On J1-SVMF, check the installed [authenticated unit](#candidate-ha-authentication)
 at `/etc/systemd/system/apprise-sidecar.service` and the rootful Podman
 container `apprise-sidecar` before renewal. Confirm the reviewed local
 derived image ID in `CADDY_SIDECAR_ID`, the ingress guard, publication
@@ -1466,7 +1472,7 @@ See [the project overview](../README.md) and
 
 ## Candidate HA authentication
 
-Offline only. The [candidate sidecar](../templates/apprise-authenticated.Caddyfile)
+W-030 deployed this profile on svmf. The [authenticated sidecar](../templates/apprise-authenticated.Caddyfile)
 keeps the existing source, method, URI and TLS restrictions. Each proxy's
 POST must authenticate against its own two accounts. Only the bounded status
 GET remains credential-free for the two allowed addresses. Do not expand the
@@ -1482,9 +1488,9 @@ Generate four distinct passwords through approved custody. Each verifier
 file contains the two corresponding username and bcrypt pairs. Require
 separate accounts from the weekly sender. Prepare the two files on svmf
 under `/etc/apprise-sidecar/auth` with the same protected read access as
-the sidecar private key. The [installed unit](../templates/apprise-sidecar.service)
-does not mount this directory. Use [authenticated_unit](../scripts/validate_sidecar.py) on the reviewed
-service template to render the offline variant. It adds the read-only auth
+the sidecar private key. Render the [base template](../templates/apprise-sidecar.service)
+with [authenticated_unit](../scripts/validate_sidecar.py) before installation
+or replacement. The unrendered unit omits the required read-only auth
 mount. Use the same module's `validate` with `authenticated=True` in a
 separately authorized admission. Check root:65532 directory mode 0710,
 file mode 0640 and effective UID 65532 access before use. Keep them

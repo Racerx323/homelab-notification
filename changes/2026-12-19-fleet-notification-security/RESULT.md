@@ -1805,6 +1805,111 @@ live evidence directory. Delivery remains unconfirmed. Reconcile the
 scheduler and Discord before [retirement](../../supervision/README.md#retire-completed-codex-reminders).
 The reminder does not start Codex.
 
+## December 22 scheduled review
+
+W-040 returned to W-033 and [Foundation W-005](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/WORK.md). Preferred Webmin launched at 03:57:01 CST and cron closed at 03:57:05. No Mailrise entry in 03:56–04:08. One shared Apprise 200 cannot prove a package report. At 05:30:01 the guarded command launched and the transient measurement unit completed. Cron closed at 05:30:02 with no residual guard directory at inspection. Neither a producer exit nor a mail decision survived. Five shared API successes and five Discord posts do not identify this sender. W-034 retains one unattributed Mailrise rejection. Correlate the next natural report and any actual cron failure separately. Do not replay.
+
+W-028 check-in review closed. The unchanged preferred definition had one successful execution at 08:15 CST, no next run and no competing definition at that time. Discord recorded one check-in at 08:15:00.315. This verifies the channel only. Notification retains private portfolio-dec22 scheduled, relay and retirement evidence through acceptance and authorized disposal.
+
+### W-028 preferred retirement
+
+The private preview found one qualifying ID out of four. The bound svmf boot, full list, limits and execution record matched immediately before the exact deletion. HTTP 204, three of 100 slots used and all three other definitions unchanged. Preserve the older test for manual ownership review.
+
+## Weekly sender DNS return
+
+December 22. [Nautobot](../../../homelab-server-configs/Nautobot/docs/ROADMAP.md#weekly-sender-readiness) confirmed NXDOMAIN through the normal resolver. The direct TLS control passed on both proxy VIPs. Both DNS owners returned NXDOMAIN through Unbound and Pi-hole. [DNS candidate and recovery](../../../homelab-dns/Unbound/docs/host-record-deployment.md#apprise-weekly-sender-readiness) prepared. Network-disabled Unbound validated the exact baseline plus the two additions, returned both expected answers with TTL 300 and preserved both canonical proxy PTRs. DNS acceptance precedes sender replacement. Do not repeat the inactive credential operation. The [Caddy W-062 assessment](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#administrative-access-qualification) identifies possible verifier exposure. Resolve that risk before client activation. Keep W-022 and W-035 sequenced behind confirmed weekly delivery. Notification retains private portfolio-dec22 weekly and DNS readbacks through service acceptance and authorized retirement.
+
+## December 22 incident handoff
+
+W-022 reviewed the maintained runner against [Monitoring W-021](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#december-22-coverage). The dispatch unit loads monitoring-supervision and the operation-specific incident grant separately. The adapter validates scope, claims once and requires authenticated replies. Retain unknown submissions and reconcile by operation, role, reason and challenge. HTTP success cannot clear an incident. Six local delivery tests passed.
+
+The [account registry](../../apprise-api/docs/FLEET_SENDERS.md#shared-monitoring-host) is review-only. The weekly pairing helper accepts only the Nautobot username and filename. Do not reuse its staging command or broaden its wildcard. The next wave needs a separate exact monitoring-supervision.users import on both edges, only the approved Monitoring source pair and the dispatcher credential. Keep Kuma absent. Verify rejection of wrong accounts and sources and preservation of weekly access before controlled incident delivery. Require DNS return, weekly acceptance, administrator reply verification and separate authority first.
+
+## Weekly DNS acceptance
+
+December 22. [DNS acceptance](../../../homelab-dns/Unbound/HISTORY.md#december-22-apprise-proxy-dns) cleared NXDOMAIN. The Nautobot service account verified the expected A and AAAA and TLS 1.3 without an HTTP request. Credential pairing, administration protection, replacement and actual delivery remain separate.
+
+## Weekly replacement handoff
+
+December 22. DNS and service-user TLS are accepted. The Nautobot replacement playbook passed syntax validation. Caddy W-062 [stopped in isolated recovery](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#recovery-reassessment). W-015 remains on the installed sender. No dispatch or timer change. W-034 receives only offline provisioning evidence until W-030 completes native acceptance.
+
+## W-062 recovery return
+
+December 22. [Isolated systemd recovery passed](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#native-recovery-result). Keep the W-015 sender and W-034 migration holds until the production administration boundary is accepted. No credentials or deliveries changed.
+
+## Paired administration qualification
+
+December 22. Caddy [passed isolated standby-first activation and recovery](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#paired-integration-result). W-015 and W-034 still await production administration protection. No send, provisioning, migration or listener authorization follows from these tests.
+
+## Weekly sender replacement qualification
+
+December 22. The current weekly checker can suppress duplicate alerts or
+find no release changes. Neither outcome proves delivery. Use a single
+labeled transport check through the installed checker and credential
+without discovery or state changes. Test its success and ambiguous failure
+locally. Use the same playbook admission against the real target without
+pausing or changing any unit. Reserve actual activation and delivery for
+the approved operation. Do not simulate the fleet.
+
+## svmf reboot and recovery
+
+December 22 CST. W-027 verified the original December 16 boot, exact
+receipt path and creation interval. The single-link regular file was
+root-owned, mode 0600, with exactly an empty JSON auth map. Removed it
+under Aaron’s approval and verified absence before and after reboot.
+
+W-026 failed. Apprise and Mailrise returned automatically. At 13:50:42
+the Podman event and system journal attributed removal of the previously
+running local image to podman-auto-update.service. Sidecar startup exited
+125 with the configured image missing. Preserve the startup failure.
+The initial preflight timer listing closed a pipe early and status required
+explicit JSON negotiation. Completed both reads before reboot.
+
+Aaron separately approved one offline rebuild. The cached platform digest
+and ARM64 identity matched. The maintained recipe removed the binary
+capability without changing its checksum. Version 2.11.4, isolated
+authenticated validation and actual read-only mounts passed. Under the
+lifecycle lock retained the new image with a local tag, saved the prior
+image.conf in the root-only W-026 backup, changed only that pin and started
+the sidecar at 13:55 CST. The old pin alone cannot restore a missing image.
+No weakening of the runtime, new pull, queue replay or second reboot.
+
+Both proxies verified TLS status 200, method denial 403 and anonymous
+denial 401. The guarded publication remained restricted to the backend
+address. Installed guard, policy and service files matched. All previous
+services returned, system state was running, both production queues were
+clear and three preexisting scheduler definitions matched before creating
+the new reminder. No end-to-end message was sent. W-026 requires a future
+automatic start and post-boot validation. Preserve the tag and check it
+after maintenance. No automatic update policy was changed.
+
+Notification retains private fleet-dec22.XsfyJ3dS receipts through startup
+acceptance, reminder retirement and retention review. The January 4
+Webmin W-010 check-in was created once. The scheduler returned all four
+definitions in its bounded response. Only the matching ID had the requested
+occurrence. Exact fields, next time and the single occurrence matched.
+Keep the creation receipt for W-028 retirement after the review.
+
+## Weekly replacement review
+
+W-015 follows the accepted W-030 edge. W-034 retains both listener decisions. The weekly identity remains distinct from worker identities. Both service-user address families resolved and passed TLS and denied-path checks. The [replacement procedure](../../../homelab-server-configs/Nautobot/docs/OPERATIONS.md#attended-replacement-of-the-weekly-sender) binds the reviewed working files and six installed predecessors in the private fleet-dec22 weekly record. The launcher passed native inspection with nine successful checks and zero changes. Preserve the record and receipts through acceptance. The timer was active with its next run December 28. No timer pause, installation, credential loading, test submission or live restoration was exercised. Return delivery and recovery evidence to Code Registry W-008.
+
+W-040 and Foundation W-005 retain the next natural package-report check. Match a real report-producing job to submission, relay and receipt. A quiet schedule proves neither loss nor delivery. Keep the separate 05:30 rejection with W-034.
+
+The later read-only check found active Caddy on both HA nodes, the same selected release, identical weekly route content matching the reviewed source and a single Caddy-readable verifier per node with root and caddy ownership and mode 0640. No credential bytes were collected. The launcher rejected an incorrect review identity before SSH. Local tests passed for the helper, portfolio and checker. Repository YAML rules passed after the workspace parent applied unrelated default line lengths. The private weekly record is for one operation only.
+
+## December 22 weekly acceptance
+
+Aaron approved the sealed W-015 stage on j2-svpi4mf. The 14:24–14:54 CST window covered one installation and one check. The launcher verified the reviewed revision and working files, six predecessors, boot, timer and credential metadata. Both address families returned the expected denial. The play saved both files, paused the timer, replaced only the checker and service, reloaded the manager and verified the sole typed credential. All 21 tasks passed. No rescue ran.
+
+At 14:26:23 the installed checker ran once as Nautobot with the protected credential and returned HTTPS 200. Aaron confirmed Discord, Pushover and email. The bounded journal and six final file checks matched. The timer resumed enabled and active, with the service idle and next trigger December 28 at 09:59:25 CST. The timer randomizes within one hour. Neither manifests nor delivery history changed. No restart of the host was necessary. Keep root-only predecessor backups through normal weekly review. Do not replay the consumed record or resume HTTP. Recovery was available and unused.
+
+Return AC-001 to methodology W-015 and Code Registry W-008. W-022 may proceed with separate verifier engineering. Keep W-031 recurring protection separate and preserve W-034 listener holds. No application upgrade. The fresh installer shares the reviewed checker and unit. This operation exercised replacement only.
+
+## December 22 automatic backend return
+
+W-026 passed after Aaron explicitly approved one additional reboot. The first startup failure remains recorded above. The new boot ran Podman auto-update successfully. The retained tag and the running container matched the pinned image. The sidecar, API and Mailrise started automatically with zero restarts. The original running services, unit, configuration, network guard and restricted publication matched. The scheduler was healthy with the unchanged reminder list. Both proxies returned 200 for status, 403 for a denied method and 401 for anonymous POST. The same checks passed again after proxy reboots. No manual service start, pull, policy change or replay. Retain the tagged build as documented in [installation guidance](../../apprise-api/docs/CONFIGURATION.md). Notification owns private fleet-dec22 weekly and sv2 receipts through acceptance review.
+
 ## Supervision pairing review
 
 December 22. Both live edges matched the accepted W-030 fragment and had one protected weekly file. Monitoring and Kuma were absent. The [Monitoring review](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#w-021-pairing-review) records the separate dispatcher gap and isolated check scope. No shared verifier or change to weekly staging.
