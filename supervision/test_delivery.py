@@ -1,6 +1,8 @@
 import json
 import base64
 import os
+import struct
+from types import SimpleNamespace
 from unittest.mock import patch
 import tempfile
 import unittest
@@ -9,7 +11,26 @@ from pathlib import Path
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from delivery import apprise_payload, encode, prepare, record_reply, send_once, verify
+from delivery import credential_access, apprise_payload, encode, prepare, record_reply, send_once, verify
+
+
+class CredentialAccess(unittest.TestCase):
+    @patch("delivery.os.geteuid", return_value=996)
+    @patch("delivery.os.getxattr")
+    def test_root_projection(self, read_acl, _uid):
+        st = SimpleNamespace(st_uid=0, st_gid=0, st_mode=0o100440, st_nlink=1)
+        def acl(user=996, group=0, extra=b""):
+            return (bytes.fromhex("02000000 01000400ffffffff 02000400")
+                    + struct.pack("<I", user) + extra + struct.pack("<HHI", 4, group, 0xffffffff)
+                    + bytes.fromhex("10000400ffffffff 20000000ffffffff"))
+        read_acl.return_value = acl()
+        self.assertTrue(credential_access(7, st))
+        read_acl.assert_called_with(7, "system.posix_acl_access")
+        for raw in (acl(997), acl(group=4), acl(extra=struct.pack("<HHI", 2, 4, 998)), b""):
+            read_acl.return_value = raw
+            self.assertFalse(credential_access(7, st))
+        read_acl.side_effect = OSError()
+        self.assertFalse(credential_access(7, st))
 
 
 class Proof(unittest.TestCase):

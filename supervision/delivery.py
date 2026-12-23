@@ -7,6 +7,7 @@ import re
 import secrets
 import smtplib
 import ssl
+import struct
 import time
 from email.message import EmailMessage
 from http.client import HTTPSConnection, HTTPException
@@ -122,6 +123,25 @@ def check_incident(request, target, approved, now):
         raise PermissionError("alert outside approved incident")
 
 
+def credential_access(fd, st):
+    uid = os.geteuid()
+    mode = stat.S_IMODE(st.st_mode)
+    if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+        return False
+    if st.st_uid == uid and mode in (0o400, 0o600):
+        return True
+    if not uid or st.st_uid != 0 or st.st_gid != 0 or mode != 0o440:
+        return False
+    # Linux reports the ACL mask as group mode. Require root and this
+    # named user only, with no owning-group, other or additional grants.
+    try:
+        acl = os.getxattr(fd, "system.posix_acl_access")
+    except OSError:
+        return False
+    none = 0xffffffff
+    entries = ((1, 4, none), (2, 4, uid), (4, 0, none), (16, 4, none), (32, 0, none))
+    return acl == struct.pack("<I", 2) + b"".join(struct.pack("<HHI", *e) for e in entries)
+
 def authorization():
     directory = os.environ.get("CREDENTIALS_DIRECTORY")
     if not directory or not os.path.isabs(directory):
@@ -129,8 +149,7 @@ def authorization():
     path = Path(directory) / ACCOUNT
     with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
         st = os.fstat(stream.fileno())
-        if (not stat.S_ISREG(st.st_mode) or st.st_uid != os.geteuid()
-                or st.st_nlink != 1 or stat.S_IMODE(st.st_mode) not in (0o400, 0o600)):
+        if not credential_access(stream.fileno(), st):
             raise PermissionError("unsafe service credential")
         password = stream.read(74).removesuffix(b"\n")
     if not re.fullmatch(rb"[!-~]{24,72}", password):

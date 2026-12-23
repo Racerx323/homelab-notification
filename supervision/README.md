@@ -223,3 +223,22 @@ requires a handoff until space is available.
 The earlier W-022 test predates these names. Review it manually against
 the approved message, configuration, ID and execution time. If ownership
 is uncertain, leave it in place. The preview has no network or delete code.
+
+### Dispatcher credential access
+
+Keep the source password root-owned, mode 0400. The dispatch service reads
+only the systemd projection. A single-link regular file may be private to
+the service user (0400 or 0600). For a root-owned root-group projection
+with mode 0440, the Linux ACL must grant read only to root and the named
+service UID. Reject plain group access, extra readers and unavailable ACL
+evidence. Check the installed reader in a network-disabled service with
+the same LoadCredential setting before arming. Never print the result
+of authorization or copy the secret to an operation directory.
+
+A successful service invocation alone cannot prove submission. Check
+the private attempt result, operator receipt and authenticated attendance
+separately. Preserve consumed requests even if delivery failed locally.
+
+### Supervision cutover sequence
+
+Use [Monitoring pairing](../../homelab-monitoring-observability/supervision/README.md#inactive-supervision-pairing) first. Preserve the accepted weekly sender. Stage only the supervision account. After separate edge and dispatcher admission, require actual receipt on the approved channels and an authenticated response bound to the exact operation, incident and challenge. Record primary silence, invalid replies and escalation timing separately from API acceptance. A solo hold is not a second responder.

@@ -1804,3 +1804,102 @@ and exact 14:15 UTC occurrence. The private creation receipt is in the
 live evidence directory. Delivery remains unconfirmed. Reconcile the
 scheduler and Discord before [retirement](../../supervision/README.md#retire-completed-codex-reminders).
 The reminder does not start Codex.
+
+## Supervision pairing review
+
+December 22. Both live edges matched the accepted W-030 fragment and had one protected weekly file. Monitoring and Kuma were absent. The [Monitoring review](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#w-021-pairing-review) records the separate dispatcher gap and isolated check scope. No shared verifier or change to weekly staging.
+
+## Supervision pairing accepted
+
+December 22. [Caddy W-065](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-065-inactive-pairing-accepted) returned two exact inactive readbacks. The fleet registry records accepted weekly transport and staged supervision. Kuma remains proposed. Six Notification tests and four registration checks passed. [Monitoring W-021](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#w-021-qualification-and-staging) returned the corrected offline receipt and escalation behavior. No live challenge or incident was sent. Separate edge and dispatcher acceptance remain necessary. Preserve the 180-second exit-to-receipt requirement, five-minute attendance limit and independent recovery obligations.
+
+## Supervision edge readiness
+
+[Caddy W-065](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-065-edge-approval-candidate)
+qualified the isolated paired replacement and recovery. Wait for paired
+edge acceptance. Monitoring W-021 and Notification W-022 still require
+separate dispatcher and evaluator deployment, delivery, authenticated
+attendance and escalation under silence. No incident or live POST occurred.
+
+## Supervision edge accepted
+
+December 22. [Caddy W-065](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-065-live-edge)
+returned paired edge acceptance. No POST occurred. Coordinate dispatcher
+and evaluator deployment with W-021 under separate authority before
+testing receipt, authenticated attendance and escalation under silence.
+
+## W-022 inactive installation
+
+December 22. [Monitoring W-021](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#w-021-inactive-installation)
+verified the installed adapter, service and evaluator on j2-svpi3bmf.
+The protected password stayed in place. No dispatcher was armed. The next
+controlled exercise must distinguish submission from actual receipt,
+verify challenge-bound attendance, and time escalation under silence
+including observer loss. Keep Kuma, NTP retry and live dispatch held.
+
+## W-022 first controlled dispatch
+
+December 22. TEST-ACK/A used the installed timers. No heartbeat followed
+arming. The alert became due after 60 seconds, detection followed one
+second later and the adapter recorded failure another second later.
+The solo incident entered escalation and hold immediately. No attendance
+or successful receipt was recorded. Both timers stopped and the grant
+was retired. TEST-SILENT/B was never armed. Do not reuse either grant.
+
+The network-disabled reader check reproduced a PermissionError on the
+root-owned 0440 systemd projection. The protected source remained 0400.
+The existing tests use caller-owned credentials and cannot distinguish
+a named read ACL from group access. Add a focused test for the approved
+reader, an extra reader and ordinary group access. Require native
+non-sending validation before any new test. Notification owns the
+correction and Monitoring owns [requalification](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#w-021-first-controlled-dispatch).
+
+## W-022 corrected credential reader
+
+Aaron authorized a fresh 20-minute two-case exercise and correction after
+the initial failed submission. The reader now accepts a root-owned 0440
+projection only with an exact Linux ACL granting read to root and the
+service UID. An ordinary group-readable file, another UID, extra readers
+and missing ACL evidence fail closed. The installed source remains 0400.
+The network-disabled service confirmed the native ACL and successful
+reader before installation. Delivery.py alone changed on j2-svpi3bmf.
+The previous adapter remains under the protected W-022 backup. Preserve
+the grant and attempt records. Restoring that adapter would again reject
+this projection. Thirty Monitoring and joint checks and seven Notification
+checks passed.
+
+For TEST-ACK2/C a test reporter sent one heartbeat and exited. The
+observer-loss alert became due after 60 seconds. Detection took one
+additional second. The API accepted the send three seconds after it became
+due. Aaron confirmed Pushover, Discord and Mailgun receipt. His independent
+laptop login supplied the correct challenge and recorded receipt and
+attendance together after 21 seconds. The incident did not escalate.
+The installed confirmation function rejected the consumed reply on a
+read-only snapshot without changing state. No second live attendance
+submission was made. The observer-loss hold remained intact.
+
+## W-022 solo delivery qualification
+
+December 22. Aaron confirmed all three destinations for both corrected
+test incidents through the existing authenticated edge. TEST-SILENT2/D
+used a separate one-attempt grant. Apprise accepted the request four
+seconds after the event. Aaron confirmed delivery in chat only. No session
+reply was submitted or credited. At exactly 30 seconds the incident
+escalated to the solo hold. One claim and one accepted submission per
+corrected case. [C attendance and reader correction](#w-022-corrected-credential-reader)
+and [initial failure](#w-022-first-controlled-dispatch) remain separate.
+
+The C stop check first returned nonzero after stopping the timers. Both
+services and timers were inactive on readback. The automatic stop timer
+remained armed until explicit retirement. Subsequent closeout waited for
+in-flight services before retiring grants. Final readback verified no
+active test timers or services and no active grants. B was never armed.
+
+AC-002 is satisfied for the approved solo path. All three channels share
+Apprise and one responder. No backup response, independent transport,
+separate five-minute acknowledgement trigger or signed reply was exercised.
+A new operation requires its own approval. Keep the test databases, retired
+grants, local reader backup and private q22 receipts until Monitoring and
+NTP finish review. Return this result to [W-021](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#w-021-live-observer-loss)
+and [W-023](../../../homelab-ntp/changes/2026-12-13-serial-shm-trial/WORK.md).
+No production operation was armed.

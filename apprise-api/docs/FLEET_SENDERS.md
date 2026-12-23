@@ -62,8 +62,7 @@ operator receipt or acknowledgement.
    its password and each proxy only the matching bcrypt verifier. Verify
    both bindings privately before recording `staged`. Keep secrets and
    verifier values out of Git, arguments, logs and incident records.
-   The weekly credential operation is weekly-only. Extend the existing owner
-   procedure for another account before use.
+   Keep weekly staging separate. For Monitoring use the [supervision procedure](../../../homelab-monitoring-observability/supervision/README.md#inactive-supervision-pairing). Never replay an accepted stage.
 
 3. **Authorize the pair.** In a reviewed successor release, match the actual
    source **and** its own account on the exact original request
@@ -137,6 +136,11 @@ Generate separate random passwords using the weekly format, 24 to 72
 printable non-space ASCII bytes. Verify each file binds exactly its
 intended username and a distinct verifier. Reject password reuse during
 private pairing. Never import a directory wildcard for this host.
+For supervision, Caddy uses `monitoring-supervision.users*` so the
+restricted sync account can parse the fragment without reading credentials.
+Require the exact file above as the sole match on each proxy before selection.
+Keep backups outside the pattern. See the [Caddy import checks](../../../homelab-server-configs/Caddy/docs/APPLICATION_ONBOARDING.md#supervision-route-replacement).
+
 Activate only the supervision import in its wave. Add the Kuma import
 later under its own authority. Remove a retired import on both proxies
 before removing its verifier. If neither account remains, remove the

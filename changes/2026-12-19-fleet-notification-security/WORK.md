@@ -2,6 +2,8 @@
 
 ## Current position
 
+December 22. [W-022 solo delivery qualified](RESULT.md#w-022-solo-delivery-qualification). Test grants retired. No production incident authority remains.
+
 2026-12-21 CST. W-036 verified routing and assignments. Six December 18 submissions returned HTTP 424 with partial provider delivery. W-035 passed offline shared-host checks. Nautobot W-015
 remains first, followed by W-022 supervision and then Kuma. The Monitoring
 accounts are proposed only. Installed services, current Caddy operations,
@@ -51,7 +53,7 @@ Link proof back to each requesting owner for independent acceptance.
 | ID | Criterion | State | Owner and closure |
 | --- | --- | --- | --- |
 | W-015 | AC-001 | Blocked | [Caddy edge accepted](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-015-attended-edge-acceptance). Both proxies and the dual-stack VIP returned 403. Nautobot owns weekly client cutover under separate approval. Verify fresh installation, authorized receipt, rejection and recovery. Return evidence to the security reviewer. |
-| W-022 | AC-002 | In progress | [One-time reminder confirmed](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-022-live-reminder). [Route and reply decision](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-021-and-w-022-route-and-reply-decision). Use the [installed observer](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-022-inactive-replacement) and approved administrator model. [Isolated login passed](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-022-isolated-attendance-exercise). Second fleet sender. [Client qualification](RESULT.md#w-035-shared-host-qualification) covers the adapter only. Review runner and separate verifier handoff before staging. Preserve the registered weekly pair. After weekly acceptance and separate approval, qualify [delivery and escalation](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-022-incident-delivery-and-escalation-review). Retirement tracked in W-028. The SSH exception expired after this test. |
+| W-022 | AC-002 | Resolved | [Solo delivery, attendance and silence verified](RESULT.md#w-022-solo-delivery-qualification). Evidence returned to W-021 and W-023. Preserve shared delivery risk and independent recovery requirements. |
 | W-026 | AC-003 | Blocked | Notification to verify [backend startup](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-015-backend-commissioned) after the next approved svmf reboot. Close on evidence of automatic guarded sidecar startup, healthy backend TLS and continued Apprise and Mailrise service. |
 | W-027 | AC-003 | Blocked | Notification needs separate cleanup authority for the [empty svmf pull auth file](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-015-svmf-image-readback). Check the private receipt and ownership. Remove only the unchanged empty file if present. Stop on drift. Close on verified absence. |
 | W-028 | AC-005 | In progress | [Standing reminders](RESULT.md#standing-reminders) verified. [W-040 retirement verified](RESULT.md#w-028-december-21-retirement). Check [December 22 delivery](RESULT.md#december-22-preferred-review) and retire eligible completed records. Keep the legacy test pending manual ownership review. |
@@ -91,8 +93,6 @@ offline qualification or changes W-015 sequencing.
   "next_action": "W-040",
   "blocked_by": [
     "W-015 edge accepted, weekly client cutover requires separate approval",
-    "W-022 awaits weekly acceptance",
-    "W-035 Kuma cutover follows W-022",
     "W-026 next approved backend reboot",
     "W-034 unknown consumers"
   ],
