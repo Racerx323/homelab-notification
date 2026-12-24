@@ -609,6 +609,8 @@ install_dependencies() {
     log_info "Installing system dependencies..."
     apt-get update
     apt-get install -y \
+        coreutils \
+        util-linux \
         podman \
         curl \
         jq \

@@ -133,8 +133,16 @@ done
 [[ -n $notification_payload ]]
 printf '%s\n' "$notification_payload" >>"$FIXTURE_PAYLOAD_LOG"
 printf 'delivery\n' >>"$FIXTURE_CURL_LOG"
+if [[ ${FIXTURE_TIMEOUT:-false} == true ]]; then
+    printf '000'
+    exit 28
+fi
+if [[ ${FIXTURE_CONNECT_FAILURE:-false} == true ]]; then
+    printf '000'
+    exit 7
+fi
 if [[ ${FIXTURE_CURL_FAILURE:-false} == true ]]; then
-    printf '503'
+    printf '424'
 else
     printf '200'
 fi
@@ -229,6 +237,7 @@ grep -Fq $'Safety:\nNo container update was attempted.' <<<"$failure_body" ||
 printf 'current\n' >"$mode_file"
 run_notifier >/dev/null
 printf 'pending-a\n' >"$mode_file"
+before=$(wc -l <"$curl_log")
 delivery_status=0
 PATH="$fixture_bin:/usr/bin:/bin" \
     FIXTURE_MODE_FILE="$mode_file" \
@@ -243,4 +252,35 @@ PATH="$fixture_bin:/usr/bin:/bin" \
 [[ $(jq -r '.status' "$fixture_state/state.json") == current ]] ||
     fail 'failed delivery incorrectly committed pending state'
 
+[[ $(wc -l <"$curl_log") -eq $((before + 1)) && -s "$fixture_state/delivery.pending" ]] ||
+    fail 'partial delivery retried or lost evidence'
+if run_notifier >/dev/null 2>&1; then fail 'unresolved delivery did not block'; fi
+[[ $(wc -l <"$curl_log") -eq $((before + 1)) ]] || fail 'replayed unresolved delivery'
+mv "$fixture_state/delivery.pending" "$fixture_dir/reconciled"
+status=0
+FIXTURE_CONNECT_FAILURE=true CONTAINER_UPDATE_RETRY_ATTEMPTS=2 run_notifier >/dev/null 2>&1 || status=$?
+[[ $status -eq 75 && $(wc -l <"$curl_log") -eq $((before + 3)) && ! -e "$fixture_state/delivery.pending" ]] ||
+    fail 'safe connection retry failed'
+(
+    exec 7<"$fixture_state"
+    flock -n 7
+    if run_notifier >/dev/null 2>&1; then fail 'concurrent notification allowed'; fi
+)
+run_notifier >/dev/null
+[[ ! -e "$fixture_state/delivery.pending" ]] || fail 'accepted delivery still pending'
+printf 'current\n' >"$mode_file"
+status=0
+FIXTURE_TIMEOUT=true run_notifier >/dev/null 2>&1 || status=$?
+[[ $status -eq 75 && -s "$fixture_state/delivery.pending" ]] || fail 'timeout not held'
+mv "$fixture_state/delivery.pending" "$fixture_dir/reconciled-timeout"
+cat >"$fixture_bin/mv" <<'MV_FIXTURE'
+#!/bin/bash
+exit 1
+MV_FIXTURE
+chmod 0700 "$fixture_bin/mv"
+if run_notifier >/dev/null 2>&1; then fail 'lost persistence accepted'; fi
+[[ -s "$fixture_state/delivery.pending" ]] || fail 'lost persistence permit'
+after=$(wc -l <"$curl_log")
+if run_notifier >/dev/null 2>&1; then fail 'uncertain write replayed'; fi
+[[ $(wc -l <"$curl_log") -eq $after ]] || fail 'duplicate after failed persistence'
 printf 'PASS: scheduled container update notification policy\n'

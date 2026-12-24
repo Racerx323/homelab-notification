@@ -1,0 +1,30 @@
+@mobile {
+	remote_ip 10.1.0.53 10.1.0.54
+	header X-Apprise-Mobile 1
+	method GET POST PUT PATCH DELETE
+	path /status /status/* /details /details/ /cfg /cfg/* /add /add/* /del /del/* /get /get/* /move /move/* /auth /auth/* /qr /qr/* /notify /notify/* /json/urls /json/urls/* /resolve /resolve/* /attach/* /reminders /reminders/ /reminder /reminder/*
+}
+handle @mobile {
+	route {
+		@mobile_a remote_ip 10.1.0.53
+		@mobile_b remote_ip 10.1.0.54
+		basic_auth @mobile_a {
+			import /run/apprise-auth/mobile-a.users
+		}
+		basic_auth @mobile_b {
+			import /run/apprise-auth/mobile-b.users
+		}
+		request_header -Authorization
+		request_header -Proxy-Authorization
+		request_header -X-Apprise-Mobile
+		request_header -Cookie
+		reverse_proxy apprise-api:8000 {
+			lb_retries 0
+			transport http {
+				dial_timeout 2s
+				response_header_timeout 55s
+				keepalive off
+			}
+		}
+	}
+}

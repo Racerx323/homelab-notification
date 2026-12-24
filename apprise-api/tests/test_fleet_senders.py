@@ -38,9 +38,12 @@ class FleetSenders(unittest.TestCase):
             with self.subTest(fields=list(change)), self.assertRaises(ValueError):
                 register([first, second | change])
 
-    def test_monitoring_pair_only(self):
+    def test_monitoring_accounts_only(self):
         accounts = register(self.rows)
         kuma = accounts["kuma-weekly"]
+        alerts = accounts["kuma-alerts"]
+        self.assertEqual(alerts["sources"], kuma["sources"])
+        self.assertEqual(alerts["reference"], "W-036")
         others = [r for r in self.rows if r is not kuma]
         for delta in (dict(account="third"), dict(host="elsewhere"), dict(owner="other"),
                       dict(sources=kuma["sources"][:1]), dict(sources=kuma["sources"]*2),

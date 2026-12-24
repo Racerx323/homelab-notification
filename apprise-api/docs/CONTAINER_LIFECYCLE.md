@@ -71,12 +71,12 @@ The notifier interprets comparator results as follows:
 | Candidate digest first seen or changed | Warning through saved key `apprise` |
 | Candidate remains pending | Reminder no sooner than six days |
 | Comparison fails | Failure notification when reachable and failed unit result |
-| Apprise delivery fails | Four bounded attempts, 15 minutes apart, then failure |
+| Apprise delivery fails | Retry only connection refusal before submission. Hold other failures for reconciliation. |
 
 State is atomically stored as root-only JSON under
 `/var/lib/apprise-container-lifecycle`. It contains only the prior state, a
 digest signature, and the last successful notification time. Failed delivery
-does not acknowledge the transition, so the next run can retry it. Journald
+leaves success state unchanged. An unresolved attempt blocks replay. Journald
 records decisions and HTTP status codes but not response bodies, notification
 URLs, saved configuration contents, or credentials.
 
@@ -426,6 +426,20 @@ must use a separately reviewed rootless update procedure and `systemctl --user`.
 | `examples/send-notification.sh` | General interactive helper | Timer uses bounded dedicated payloads |
 | `podman-compose.yml` | Alternative without Mailrise/systemd ownership | Timer unsupported; no change |
 
-Uptime Kuma is reserved as a future external monitor for complete host,
-filesystem, or local notification-stack loss. It is not part of this timer or
-the durable-apprise pilot.
+Kuma probes API and relay availability. These probes cannot establish
+timer execution, disk health or recipient delivery. Check the local
+service result and pending state separately.
+
+## Recover a container update notification
+
+The notifier locks its state directory through comparison and persistence.
+It uses loopback directly with curl defaults and proxies disabled. Only
+connection failures with curl exit 7 and no HTTP response permit retries.
+After a timeout, partial delivery or interrupted write, preserve
+`delivery.pending` and `state.json`. Compare time, digest and status
+with Apprise and recipient evidence. A marker blocks subsequent sends.
+Under recovery authority stop the timer and confirm the service is idle.
+For verified acceptance reconcile the successful state before moving the
+marker to private evidence. For proven non-delivery retain prior state.
+Resume only after reconciliation and verify the next timer. Never replay
+an ambiguous attempt. Fresh installations need flock and GNU sync.

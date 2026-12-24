@@ -22,6 +22,9 @@ flowchart TD
     N[Nautobot weekly checker] -->|HTTPS with Nautobot credential| C
     M[Monitoring supervisor] -->|HTTPS with Monitoring credential| C
     K[Kuma weekly checker] -->|HTTPS with Kuma credential| C
+    R[Kuma dashboard] -->|Private webhook| L[Local relay]
+    L -->|HTTPS with alert credential| C
+    W[Windows repository sync] -->|HTTPS with sync credential| C
     F[Future fleet applications] -->|HTTPS with application credentials| C
     C[Caddy HA cluster] -->|Verified HTTPS on 8443| S[Existing TLS sidecar on svmf]
     S -->|Private container network| A[Apprise API]
@@ -51,7 +54,7 @@ operator receipt or acknowledgement.
    python3 -B -m unittest discover -s apprise-api/tests -p test_fleet_senders.py
    ```
 
-   The registry permits one shared-host pair. Both Monitoring workloads
+   The registry permits one shared host. All three Monitoring workloads
    must declare the same exact addresses on j2-svpi3bmf. Reject partial
    overlap, other accounts and wider subnets. Proposed entries grant
    no access. Keep Nautobot first, supervision second and Kuma separate.
@@ -120,7 +123,7 @@ recovery fixture is needed.
 
 ## Shared Monitoring host
 
-For a future reviewed successor, keep the Nautobot source block separate.
+For the accepted Caddy W-036 and W-037 release, keep the Nautobot source block separate.
 Use a second Caddy handle matching only the verified Monitoring addresses
 and the same exact method, path and original URI. Within that handle,
 use one `basic_auth` block. Import only the explicitly approved verifier
@@ -131,6 +134,12 @@ Use the same protected upstream settings as the weekly proposal.
 | --- | --- | --- |
 | Monitoring dispatch | `monitoring-supervision.users` | `monitoring-supervision` |
 | Kuma release check | `kuma-weekly.users` | `kuma-weekly` |
+| Kuma dashboard alerts | `kuma-alerts.users` | `kuma-alerts` |
+
+Windows uses a separate source block with only `windows-reposync.users`.
+Verify the selected Link address and DHCP reservation on both proxies.
+Do not allow the temporary IPv6 address. Match each wildcard import
+to one reviewed basename. Verify each client separately after edge activation.
 
 Generate separate random passwords using the weekly format, 24 to 72
 printable non-space ASCII bytes. Verify each file binds exactly its
@@ -141,8 +150,10 @@ restricted sync account can parse the fragment without reading credentials.
 Require the exact file above as the sole match on each proxy before selection.
 Keep backups outside the pattern. See the [Caddy import checks](../../../homelab-server-configs/Caddy/docs/APPLICATION_ONBOARDING.md#supervision-route-replacement).
 
-Activate only the supervision import in its wave. Add the Kuma import
-later under its own authority. Remove a retired import on both proxies
+The [accepted checker](../../changes/2026-12-19-fleet-notification-security/RESULT.md#w-035-checker-activation)
+and supervision imports share the Pi source pair. Restore each from
+separate custody. Dashboard alerts have no authority to use either account.
+Remove a retired import on both proxies
 before removing its verifier. If neither account remains, remove the
 handle. Never use an empty authentication block.
 
@@ -156,3 +167,18 @@ through NAT. TLS and Basic authentication do not deduplicate messages.
 The [Kuma checker](../../../homelab-monitoring-observability/uptime-kuma/docs/OPERATIONS.md#recover-a-release-check)
 and [dispatcher](../../supervision/README.md#fleet-transport-and-recovery)
 own their respective replay controls.
+
+### Paired sender qualification
+
+The [handoff](../scripts/fleet_pair.py) accepts two protected reads after
+the Caddy coordinator admits both proxies. Keep sender readback on the
+trusted provisioning boundary. Never return workstation passwords in
+reports. Use dedicated Doppler custody for the Kuma relay and the task
+principal's protected DPAPI store for Windows. Verify native readback
+separately. A mismatch stops before either pipe is written. On uncertainty
+reconcile both nodes and sender state before proceeding.
+
+Check [Windows permissions](../../../homelab-scripts/windows/wsl-code-directory-sync/README.md#check-migration-readiness)
+and [Kuma namespace isolation](../../../homelab-monitoring-observability/uptime-kuma/operations/alerts/README.md)
+before activation. Preserve direct HTTP loopback for the Netdata release
+checker and container updater. Review LAN HTTP separately from SMTP.

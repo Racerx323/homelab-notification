@@ -73,7 +73,7 @@ done
 [[ $reminder_seconds =~ ^[0-9]+$ && $reminder_seconds -ge 3600 ]] ||
     fail 'reminder interval must be at least 3600 seconds'
 
-for required_command in awk chmod curl date hostname install jq mktemp mv sha256sum sleep sort; do
+for required_command in awk chmod curl date flock hostname sync install jq mktemp mv sha256sum sleep sort; do
     command -v "$required_command" >/dev/null || fail "required command not found: $required_command"
 done
 
@@ -124,7 +124,7 @@ send_notification() {
     local notification_body="$3"
     local notification_payload
     local delivery_attempt
-    local http_status
+    local http_status transport_status
 
     ((${#notification_title} + ${#notification_body} <= max_message_bytes)) ||
         fail 'notification content exceeds the configured bound'
@@ -135,16 +135,22 @@ send_notification() {
         '{title: $title, body: $body, type: $type}')"
 
     for ((delivery_attempt = 1; delivery_attempt <= retry_attempts; delivery_attempt++)); do
-        http_status="$(curl --silent --show-error \
+        transport_status=0
+        http_status="$(curl --disable --noproxy '*' --silent --show-error \
             --connect-timeout 5 --max-time 15 \
             --output /dev/null --write-out '%{http_code}' \
             --request POST \
             --header 'Content-Type: application/json' \
             --data-binary "$notification_payload" \
-            "$apprise_base_url/notify/$apprise_config_key")" || http_status='transport-error'
-        if [[ $http_status == 200 ]]; then
+            "$apprise_base_url/notify/$apprise_config_key")" || transport_status=$?
+        if [[ $transport_status == 0 && $http_status == 200 ]]; then
             printf 'NOTIFICATION_DELIVERED: type=%s attempt=%s\n' "$notification_type" "$delivery_attempt"
             return 0
+        fi
+        # A timeout or HTTP error may follow partial provider delivery.
+        if [[ $transport_status != 7 || $http_status != 000 ]]; then
+            printf 'UNRESOLVED: curl=%s http=%s. Reconcile delivery before resuming.\n' "$transport_status" "$http_status" >&2
+            return 1
         fi
         printf 'NOTIFICATION_RETRY: type=%s attempt=%s result=%s\n' \
             "$notification_type" "$delivery_attempt" "$http_status" >&2
@@ -152,22 +158,28 @@ send_notification() {
             sleep "$retry_delay_seconds"
         fi
     done
+    # Every attempt failed before connecting to the pinned loopback endpoint.
+    rm -- "$attempt_file"
     return 1
 }
 
-comparison_output=''
+attempt_file="$state_directory/delivery.pending"
+if [[ $dry_run -eq 0 ]]; then
+    [[ ! -L $state_directory ]] || fail 'state directory must not be a symlink'
+    install -d -m 0700 -- "$state_directory"
+    exec 8<"$state_directory"
+    flock -n --exclusive 8 || fail 'another notifier holds the state directory'
+    [[ ! -e $attempt_file && ! -L $attempt_file ]] || fail 'unresolved notification, reconcile delivery.pending'
+    read_state
+fi
+
+comparison_output=
 comparison_status=0
 comparison_output="$($checker)" || comparison_status=$?
 current_epoch="$(date +%s)"
 readonly current_epoch
 host_name="$(hostname --fqdn 2>/dev/null || hostname)"
 readonly host_name
-
-if [[ $dry_run -eq 0 ]]; then
-    install -d -m 0700 -- "$state_directory"
-    [[ ! -L $state_directory ]] || fail 'state directory must not be a symlink'
-    read_state
-fi
 
 notification_type=''
 notification_title=''
@@ -240,8 +252,13 @@ fi
 
 notification_epoch="$prior_notification_epoch"
 if [[ -n $notification_type ]]; then
+    (
+        set -C
+        printf '%s %s %s\n' "$current_epoch" "$observed_status" "$observed_digest_signature" >"$attempt_file"
+    )
+    sync -f "$state_directory"
     if ! send_notification "$notification_type" "$notification_title" "$notification_body"; then
-        printf 'FAIL: notification delivery exhausted bounded retries\n' >&2
+        printf 'FAIL: notification delivery failed. Check for an unresolved attempt\n' >&2
         if [[ $comparison_status -eq 0 || $comparison_status -eq 10 ]]; then
             exit 75
         fi
@@ -251,6 +268,10 @@ if [[ -n $notification_type ]]; then
 fi
 
 write_state "$observed_status" "$observed_digest_signature" "$notification_epoch"
+if [[ -n $notification_type ]]; then
+    sync -f "$state_directory"
+    rm -- "$attempt_file"
+fi
 printf 'CHECK_COMPLETE: status=%s notification=%s\n' \
     "$observed_status" "${notification_type:-none}"
 

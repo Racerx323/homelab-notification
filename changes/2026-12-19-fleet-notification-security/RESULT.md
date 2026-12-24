@@ -71,8 +71,8 @@ to reviewed HTTPS identities. No onboarding in this assessment.
 | Nautobot [W-031](../../../homelab-server-configs/Nautobot/docs/ROADMAP.md#operational-follow-ups) | [Recurring delivery](../../../homelab-server-configs/Nautobot/ansible/scripts/recurring_delivery.py) and [contract](../../../homelab-server-configs/Nautobot/manifests/recurring-protection.yaml) | Direct HTTP on j2-svpi4mf. Change the pinned schedule bundle validator and manifest together. Preserve unattended protection and recovery. Keep separate from the weekly identity. |
 | NTP [W-018](../../../homelab-ntp/changes/2026-12-09-source-upgrades/WORK.md#w-018-secure-release-notifications) | [Release check](../../../homelab-ntp/ntpsec/operations/source-upgrade/release_check.py) | Direct HTTP. Determine which NTP nodes run it and qualify the timer, failure and update notices with a dedicated credential. |
 | Monitoring W-035 | [Kuma release check](../../../homelab-monitoring-observability/uptime-kuma/operations/application-upgrade/release.py) | Direct HTTP on j2-svpi3bmf. Migrate the weekly job separately from supervision. Exercise the update path even if normal checks are quiet. |
-| Monitoring and Aaron W-036 | [Kuma alert assignments and probes](../../../homelab-monitoring-observability/uptime-kuma/docs/OPERATIONS.md) | Apprise Alert is documented. Provider URL, authentication and emitting address are unknown. Review dashboard configuration privately and preserve DOWN and UP alerts. External Healthchecks email is independent. |
-| Scripts W-037 | [Windows sync handler](../../../homelab-scripts/windows/wsl-code-directory-sync/github_reposync_apprise_notify.ps1) and [task instructions](../../../homelab-scripts/windows/wsl-code-directory-sync/README.md) | [Installed tasks verified](#w-037-windows-synchronization-assessment). HTTP destinations differ. Confirm proxy-visible egress. Protect credentials outside task arguments and preserve event deduplication. |
+| Monitoring and Aaron W-036 | [Kuma alert assignments and probes](../../../homelab-monitoring-observability/uptime-kuma/docs/OPERATIONS.md) | [Authenticated webhook verified](#december-24-client-cutover). Preserve direct availability probes. External Healthchecks email is independent. |
+| Scripts W-037 | [Windows sync handler](../../../homelab-scripts/windows/wsl-code-directory-sync/github_reposync_apprise_notify.ps1) and [task instructions](../../../homelab-scripts/windows/wsl-code-directory-sync/README.md) | [Installed tasks verified](#w-037-windows-synchronization-assessment). [HTTPS migration verified](#december-24-client-cutover). Check the next natural event and address stability. |
 | Notification W-038 | [Container update service](../../apprise-api/templates/apprise-container-update-check.service) and [sender](../../apprise-api/scripts/notify-container-updates.sh) | Pinned svmf loopback HTTP. Preserve update state and qualify a local exception or replacement that works during edge failure. |
 | Notification W-028 and W-034 | [Check-in procedure](../../supervision/README.md#timed-operator-check-ins) | Protected SSH to svmf with loopback API access. Preserve scheduler management, readback and retirement separately from notification POST access. Existing reminder limits apply. |
 
@@ -2008,3 +2008,609 @@ grants, local reader backup and private q22 receipts until Monitoring and
 NTP finish review. Return this result to [W-021](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#w-021-live-observer-loss)
 and [W-023](../../../homelab-ntp/changes/2026-12-13-serial-shm-trial/WORK.md).
 No production operation was armed.
+
+## W-034 December 24 attribution
+
+The Pi 4 root Needrestart job launched at 05:30:01.786937 CST. Mailrise
+rejected the recipient at 05:30:06.238080. The longer Pi 4 cron session
+closed 2.562 ms later by recorded clocks. The rejected recipient matched
+the active default alias privately. The Pi uses msmtp with Apprise as
+default. The single bare 05:30 job lacks explicit cron routing. The
+installed script prints diagnostics and has a direct fleet destination.
+Its bytes differ from the rendered reporter, including failure handling.
+Bash and flock are available. The isolated qualification established the
+mechanism for the candidate only. Historical sender identity remains
+probable. No peer or transaction ID survived in the rejection record.
+
+Preserve shared aliases. APT listchanges addresses root. SMART uses an
+explicit address. Keep its SelfTest policy unchanged. No evidence permits
+restricting 8000 or 8025. Check source-tagged relay or sender transaction
+evidence at a natural event. Do not replay the job. Review the
+[Pi 4 reporter and cron together](../../../homelab-server-configs/msmtp/docs/PI4.md)
+with failure routing and guarded schedule ownership before any installation.
+
+The December 21–24 bounded relay review found four rejection records
+without peer fields. The current HTTP journal contains the two proxy,
+Pi 3, Pi 4 and a historical Windows client address. The latter is
+consistent with W-037 but address history cannot prove process identity.
+Both IPv4 listeners were present. Keep W-034 open until every caller has a
+verified replacement or exception. Do not infer SMTP origin from HTTP.
+
+## W-035 December 24 readiness
+
+The Pi 3 checker remains on HTTP. The enabled timer last ran December 21
+and next fires December 28 at 09:53:43 CST as observed. Service inactive,
+last result successful, no drop-ins or pending reload. The root-owned 0600
+last-success record exists. No pending or new record and no Kuma password
+were present. The client resolved the Apprise VIP on both families.
+Six credential-free GETs to the exact destination path returned 403
+with trusted TLS on each proxy and the VIP. Both observed source addresses
+match the monitoring handle. No authenticated request or delivery occurred.
+
+Seven local checker and upgrade tests and the single-host checker playbook
+syntax passed. [Existing edge qualification](#w-035-shared-host-qualification)
+covers account separation and revocation in isolation. The accepted Caddy
+configuration imports only the supervision verifier on this source pair.
+Retain its isolated account and the separate Nautobot route.
+
+1. Stage a distinct root-only Kuma credential and paired matching verifiers
+   under the [shared host rules](../../apprise-api/docs/FLEET_SENDERS.md#shared-monitoring-host).
+   Bind the credential import to one reviewed file on each proxy. Verify
+   that the restricted finalizer can parse the import without secret access.
+2. Under Caddy authority verify standby then preferred and VIP, both
+   address families, negative authentication, stripped headers, no retry,
+   backend health, account isolation and reversal. Do not change listeners.
+3. Under [Kuma authority](../../../homelab-monitoring-observability/uptime-kuma/docs/OPERATIONS.md#enable-release-notifications)
+   preserve the current checker, timer and history. Stop if pending state
+   appears. Pause only for approved replacement. Stage, dry-run, confirm
+   once, check receipt and timer catch-up, activate and verify the next run.
+   Preserve ambiguous attempts and recover the reviewed predecessor if required.
+   Apply controlled DOWN/UP checks only if an alert route changes.
+
+No live credential, edge, timer or sender change. No migration acceptance.
+
+## W-035 private pairing qualification
+
+The pinned Pi 3 reported an inactive successful checker, active timer,
+available bcrypt support and separate root-only supervision credential.
+Both proxy parents and existing verifier metadata matched the accepted
+configuration. No conflicting Kuma verifier was present. The proposed
+sender refused reuse and overwrite and passed private delivery to the
+[Caddy W-066](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/WORK.md#w-066-admission)
+coordinator in isolation. The host and network-disabled Debian checks
+passed. Keep the reviewed identities in kuma-w035-20261224 under Monitoring
+custody through archival review and explicit retirement.
+
+## W-035 pairing archive
+
+Both remote tag and peeled commit matched the reviewed local objects for
+`caddy-kuma-pair-terminal-2026-12-24` at 7e27485. The initial commit
+check caught a missing terminal result. The completed evidence manifest
+passed validation before publication. Inactive pairing is complete.
+The release job still uses its previous route.
+
+## W-034 guarded Pi 4 schedule
+
+December 24. Aaron approved the single [Pi 4 reconciliation](../../../homelab-server-configs/Needrestart/ansible/reconcile-pi4.yaml)
+and two labeled tests. The old job ran a bare reporter with routine
+output and no explicit cron route. No peer or transaction identity
+survived the old rejections. The timing and alias match remain
+circumstantial. The corrected job cannot establish the historical sender.
+
+The isolated SMTP regression passed. On j2-svpi4mf the existing v8
+kernel filter and list-only policy were preserved. The guard accepted
+the scan and reported the running kernel and KSTA 1. All 27 tasks passed
+or completed with changes. Both originals are protected on the target.
+The reporter, observer and schedule matched the expected bytes and modes.
+The journal after admission recorded cron reloading the single 05:30
+job. APT listchanges still targets root. SMART retains its explicit
+destination. Aliases, msmtp, listchanges and SMART matched baseline.
+
+The installed reporter test and separate failure-address submission
+returned zero. Apprise recorded HTTP 200 at 10:36:15 and 10:36:33 CST.
+Discord timestamps correlated. Aaron confirmed both messages at all
+intended destinations. This tests the failure destination separately
+from the daemon. No production failure or job replay was induced.
+
+W-028 submitted one December 25 07:20 CST check-in. A strict response
+comparison failed. Without resubmitting, verified all requested fields,
+unique enabled occurrence and UTC epoch in both reads plus the saved
+ownership check. Notification retains notification-w034-20261224
+including checkin-readback.json, backup locator, baseline, execution
+and readback until review and explicit retirement. The check-in requires
+Aaron to resume Codex. Use the 05:30 cron and guard unit records even
+when no message is expected. Silence alone cannot close the incident.
+
+## W-034 listener review
+
+December 24. Both IPv4 host publications remain active. No restriction
+was applied. Preserve the [W-029 inventory](#w-029-consumer-inventory)
+and W-032 recovery paths. Require a separately reviewed change per port.
+
+| Listener | Verified dependency | Decision and exit check |
+| --- | --- | --- |
+| HTTP 8000 | Windows event notifier still uses HTTP, IgnoreNew and returned zero at 04:01:24. | W-037 must migrate or document an exception. Prove queued and replay-safe handling independently of the scheduler result. |
+| HTTP 8000 | One Kuma HTTP probe and one HTTP route assigned to 26 active monitors, including 29. The release checker is separate. | W-036 must preserve alert delivery and status coverage. Retest DOWN and UP after route changes. W-035 pairing does not migrate these alerts. |
+| HTTP 8000 | Local update checker uses loopback. Timer active, service result successful. No manager or service proxy or curl defaults found. | W-038 depends on loopback only for the present configuration. Preserve local access and internal Mailrise and sidecar paths. Delivery replay protection remains separate. |
+| SMTP 8025 | Pi 4 default Apprise account uses Mailrise. One active Kuma TCP monitor. Munin and application reports still depend on SMTP. | Preserve remote reporters, local SMTP, discovery and monitoring. Resolve root-addressed reports before changing aliases. Verify legitimate sources and rejected clients independently. |
+
+W-039 received [independent contact proof](../../../homelab-monitoring-observability/changes/2026-12-20-munin-contact-assurance/RESULT.md#private-monitor-29).
+Aaron confirmed email and Pushover in addition to the Discord evidence.
+W-046 remains responsible for rebuilding the binding.
+
+## W-029 fleet mail cross-check
+
+December 24 CST. Strict SSH identity and hostname checks covered all seven
+production hosts and the Jetson development host. All eight have the
+Apprise default in msmtp with port 8025. This establishes configuration.
+It cannot prove every application uses that default or delivered mail.
+The NTP targets required their maintained account and host key aliases.
+The first address checks found a stale account and a conflicting direct IP
+pin. Use the NTP profiles and reconcile the raw address records with their
+owner before relying on them. No keys or host settings changed.
+
+Notification retains the eight host summaries and initial failures under
+notification-w034-20261224 through listener acceptance. The check counted
+selected system service, cron, package, SMART and Webmin references.
+Reconcile these with the [source inventory](#w-029-consumer-inventory),
+[listener decisions](#w-034-listener-review) and actual relay usage.
+Include user timers, containers, application overrides, rare recovery
+paths, manual clients and devices outside the managed inventory.
+For each caller record its owner, route, observed use or evidence gap,
+and migration or justified exception. Keep both listeners available
+until each has its own continuity, denial and recovery proof.
+
+## W-035 checker activation
+
+December 24 CST. [W-066 accepted the paired route](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-066-live-edge).
+Aaron approved the single Pi 3 migration. Preserved the installed files
+and last reminder by content. The unit-only query returned no cursor.
+Captured a journal-wide cursor before changes and verified filtered
+retrieval. The playbook found no pending attempt. The timer was
+disabled before staging. Unit verification passed and discovery reported
+the current release. One labeled authenticated request returned 200.
+Aaron confirmed all intended destinations. The reminder history matched
+through activation and neither pending file existed.
+
+The persistent timer stamp covered December 21. Activation produced no
+catch-up. The service remained idle and Kuma running. The timer was
+enabled and active with December 28 at 09:41:19 CST observed inside the
+09:00–10:00 window. The cursor query returned seven journal records.
+The 26 active alert bindings and both availability probes remain separate
+under W-036. Neither legacy listener changed.
+
+Notification retains the Pi receipts and checkin-readback.json with
+caddy-w066-edge-20261224 through scheduled acceptance and reminder
+retirement. The user container store had no Apprise API. Verified the
+rootful persistent configuration, scheduler, three destination types,
+capacity and absence of duplicates. Verified the saved definition and
+its single occurrence in the bounded response. The response includes
+other reminder definitions. Match only the owned ID.
+
+Aaron to resume Codex December 28 at 10:15 CST without a console.
+Review the timer, journal, result, pending files and next trigger.
+A current release can legitimately produce no alert. Check delivery
+only if a send was due. If missed, inspect retained state promptly
+before the next weekly run. Never replay an uncertain attempt.
+Verify check-in delivery and retire only the matching reminder.
+
+## December 24 application checks
+
+W-029. Read-only service and store inspection supplements the eight
+[mail checks](#w-029-fleet-mail-cross-check). Both proxies have Caddy
+delivery workers. svmf hosts the API, sidecar, relay, Munin and update
+sender. Both NTP nodes have checkers. The Pi 4 hosts rootless Nautobot
+and the Pi 3 hosts Kuma. Jetson package references alone do not identify
+an active caller. The Windows task is separate. Keep manual, infrequent
+and overridden clients unresolved. Reconcile NTP addresses and a full
+schedule of source observations before changing either legacy listener.
+
+W-036. The installed Apprise provider invokes a verbose subprocess.
+The webhook accepts extra headers but does not explicitly disable
+redirects. Keep credentials out of both paths until a reviewed sender
+can bind one HTTPS destination, prohibit redirects and redact failures.
+Prefer a native provider with these controls and a dedicated account.
+An edge failure can suppress its own alert. Preserve the independent
+five-minute heartbeat and documented ten-minute grace, verify the external
+account and decide whether to accept this remaining dependency. The
+December 24 switch updates do not explain December 18 partial deliveries.
+Keep the six outcomes and four Discord matches. No replay. Preserve both
+direct probes and compare all 26 active assignments including monitor 29
+before and after any change. Require a private DOWN and recovery with
+per-destination receipts.
+
+W-037. [Windows handler](../../../homelab-scripts/windows/wsl-code-directory-sync/README.md)
+uses a queued task, task-user protected credential, fixed HTTPS endpoint,
+exclusive state and durable pending evidence. Pester passed 32 tests
+after including the XML in the local copy. The wrapper lost its temporary
+path after testing. Independent comparison and cleanup passed. Interactive
+egress is provisional. Verify stable proxy-visible addresses from the
+actual principal, credential ACLs and pairing before replacing the live
+HTTP task. Its current settings use IgnoreNew and automatic restarts. Verify receipt and history
+without replay.
+
+W-038. The running installation still uses the original script with local
+routing and no observed override. The candidate serializes attempts,
+persists pending identity before submission and retries only connection
+refusal or failure with curl status 7 and HTTP 000. Timeout, partial
+delivery and failed state publication retain the hold. Local contention,
+timeout and failed publication tests passed. Preserve the timer and
+history during installation. Reconcile any hold against destination
+evidence before another attempt. A successful HTTP response alone
+does not establish receipt.
+
+W-039 received [isolated rebuild proof](../../../homelab-monitoring-observability/changes/2026-12-20-munin-contact-assurance/RESULT.md#w-046-rebuild-qualification).
+The observer alert and the SMTP contact have distinct delivery paths.
+Keep both local callers pending listener and receipt review.
+
+Notification retains portfolio-20261224-review service lists, kumaroute,
+wincomplete, tempverify and localrouting receipts through disposition.
+
+## W-038 sender installation
+
+December 24 at 11:53 CST. Aaron approved a single attended installation
+on J1-SVMF. Approval consumed. The comparator, updater and both units
+matched the reviewed source. The idle service, enabled timer, loopback
+configuration and absence of a hold matched admission. Retained the
+six original files under /var/backups/apprise-w038-20261224 on the host
+with root-only directory access. Replaced only the sender atomically.
+
+A fresh SSH session verified the same boot, reviewed content, root
+ownership, 0755 mode, syntax, loopback binding, backup protection,
+unchanged service and timer. State and configuration hashes matched.
+No start, test send, restart or schedule change. The timer showed
+December 28 at 09:46:27 CST. At the 10:15 W-035 review also inspect
+the W-038 run, pending state, next trigger and receipt if due. Follow
+any running check to its service limit. Preserve uncertainty and never
+replay a hold. Installation does not establish downstream delivery.
+
+Notification owns portfolio-20261224-review senderpre, senderinstall,
+senderreadback and sender identity receipts through acceptance and
+authorized retirement. Preserve backups until authorized disposal.
+
+## December 24 sender reconciliation
+
+W-029. Strict SSH through the two NTP profiles confirmed ama on both
+nodes. The live IPv4 addresses end in .50 and .51. Their maintained
+SSH aliases match the served public keys. The direct .50 entry agrees
+and .51 conflicts. Retain strict alias verification on the latter.
+Do not remove or trust the old direct address key automatically.
+
+Retained API request counts since December 1 identify source addresses
+and methods. They cannot distinguish multiple clients behind one address.
+
+| Origin | Observation | Remaining evidence |
+| --- | --- | --- |
+| Pi 3 | 209 notification POSTs | Separate dashboard and checker results |
+| Windows | 24 notification POSTs plus get and add operations | Identify management usage independently of the task |
+| Preferred and standby proxies | 33 and 28 notification POSTs | Separate historical traffic from current workers |
+| Nautobot and both NTP nodes | 7, 2 and 2 notification POSTs | Keep occasional and failure-only routes in scope |
+| Current Mailrise and sidecar addresses | 197 and 26 notification POSTs | Confirm continuity as container addresses change |
+| Bridge gateway and historical .12 | Two notification POSTs each | Identify original caller before any restriction |
+| LAN .104 and .23 | GET only | Reconcile management or status consumers |
+
+No Mailrise unit entries established the SMTP caller set. Preserve both
+listeners. Keep W-034 open for independent HTTP and SMTP disposition.
+
+W-036. Read-only SQLite showed 27 active monitors, 26 assigned to Apprise
+including 29, and the independent heartbeat unassigned. Both availability
+probes remain. The December 18 six partial outcomes and four Discord
+matches remain unreplayed. No NetworkManager or resolver records in the
+checked interval established the cause. Retain unknown human receipt.
+The installed webhook serialized a quoted multi-line DOWN and UP message
+and surfaced HTTP 424 under interception. The request did not disable
+redirects. No real credential or provider request was used. Preserve the
+current route until credential custody and redirect handling are settled.
+
+W-037. The scheduled principal matched the interactive Windows account.
+The task remained ready. The default IPv6 source had a random suffix.
+Explicit binding to the Link address matched both proxies alongside
+the IPv4 lease. Four direct TLS GETs and the new handler transport against
+the VIP returned the expected 403. All 32 Pester tests passed. Neither
+the production task nor authenticated POST was exercised. Require source
+revalidation, restricted credential and script ACLs, paired admission,
+receipt and history verification before migration.
+
+[W-067](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-067-fleet-sender-proposal)
+owns the proxy proposal. Notification retains the fleet-20261224-next
+ntp, usage, uses, hostcheck, hookcheck, stablepath, tlswin, wintransport
+and wpester records through migration and listener review.
+
+## W-036 sender custody
+
+December 24. Aaron signed in and the private Kuma dashboard showed the
+Munin contact monitor. No assignments or probes changed.
+
+Aaron approved this design on December 24. Keep the dedicated alert credential in an isolated
+Doppler production configuration. Provision it from the workstation to
+a root-owned 0400 file on the Pi 3. Follow the release checker's systemd
+LoadCredential pattern with a separate identity and secret. Keep Doppler
+tokens off the host and credentials out of Kuma settings and backups.
+
+Before switching, demonstrate that only Kuma can submit to the local
+sender, fix the destination, refuse redirects and preserve delivery
+failures. Verify all 26 assignments, both probes and DOWN and UP receipts.
+Keep the existing route until verified. No credential access, provisioning
+or sender deployment occurred in this review.
+
+## December 24 listener and sender follow-up
+
+W-036. Aaron selected Doppler and a protected local sender. The
+[relay candidate](../../../homelab-monitoring-observability/uptime-kuma/operations/alerts/README.md)
+uses the running Kuma network namespace. The Pi 3 namespace matched
+the container PID and differed from the host. The local test covered
+success, partial response, redirect refusal, invalid input and rejection.
+Qualify exclusive access, container replacement, secret delivery and
+paired TLS before switching. Keep the six historical partial outcomes
+unreplayed and all 26 assignments and both probes intact.
+
+W-037. The [Windows preflight](../../../homelab-scripts/windows/wsl-code-directory-sync/Test-RepoSyncNotification.ps1)
+confirmed the task is ready, the principal matches and both addresses
+are preferred. Windows refused the WSL network path. An approved
+content-verified private local copy ran under unchanged policy and was
+removed. The handler passed its ACL check. Its parent directory grants
+broad Modify access. The private directory and DPAPI file are absent.
+Scripts to isolate the handler and state, verify protected paths and
+provision under the task principal. Keep the scheduled task unchanged
+until [Caddy W-067](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#fleet-import-qualification)
+returns paired acceptance. Verify delivery and history under that principal.
+
+W-029 and W-034. J1-SVMF still listens on all IPv4 interfaces on both
+ports. API, Mailrise and sidecar share notify-network. A source check
+confirmed Nautobot recurring delivery still targets direct HTTP. Add
+[Monitoring W-059](../../../homelab-monitoring-observability/changes/2026-12-14-netdata/RESULT.md#december-24-held-release-and-health-checks)
+to required loopback clients. Its labeled SSH-to-loopback test returned
+200 and Aaron confirmed all destinations. Preserve the container updater,
+internal forwarding, health and management access. Reconcile the
+[remaining callers](#december-24-sender-reconciliation) with application
+owners before denying LAN HTTP. For SMTP account for all eight defaults,
+root aliases, APT, SMART and rare failure jobs. Review Pi 4 on December 25.
+Require independent negative, continuity and recovery evidence per port.
+Neither listener changed. Do not infer exhaustive coverage from these checks.
+
+### W-036 and W-037 pairing
+
+[Protected handoff](../../apprise-api/scripts/fleet_pair.py) compares the
+approved source and sender reads, then writes matching verifiers to
+distinct admission pipes. The six fleet tests passed including mismatch
+rejection and both coordinated Caddy branches. The test used disposable
+inputs. No production Doppler or DPAPI connector was exercised.
+Notification retains the fleet-followup-20261224 pairing evidence until
+[paired acceptance](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#credential-staging-follow-up).
+
+The Pi 3 check confirmed a distinct network namespace. The sender now
+checks for rootful peers sharing it. Both relay tests passed. The unit
+files passed local syntax verification. The workstation lacks the live
+Kuma service dependency. Verify the unit relationship on the Pi before
+activation.
+
+### W-037 directory admission
+
+December 24. Two ready tasks run as the directory owner. No service
+reference found. Root inheritance grants Authenticated Users Modify.
+Of 363 objects including the root, 333 belong to Administrators. No links
+were found. The launcher initially omitted its evidence export. After
+correction Windows saved the tree but the PowerShell access method failed
+before the first write. Comparison confirmed the original DACLs. Scripts
+owns the private fleet-continued-20261224 inventory through acceptance.
+Reassessed both failures as Windows runtime integration errors. Exercise
+the exported path, directory and file setters, inherited and protected
+objects, readback, write and restore in private scratch before continuing.
+Existing task files, credentials and execution remain unchanged.
+
+### Windows hardening and credential custody
+
+The private scratch comparison found Windows adds the automatic
+inheritance marker. All grants and protection flags must still match.
+The corrected rehearsal passed. The elevated change restricted the root
+and one protected historical script. All 363 paths passed owner and ACL
+verification. Only Aaron, SYSTEM and Administrators have grants.
+A FileStream constructor correction allowed the independent task-owner
+write check to pass without repeating the ACL change. Both tasks remained
+ready. No task was launched. Temporary Windows staging was retired after
+private readback. Scripts retains the ACL backup in fleet-continued-20261224.
+
+W-036 and W-037. Aaron approved the isolated sender project. One workspace
+owner, one matching project member and no production config tokens were
+observed. The workspace service-account listing returned 403. No claim of
+workspace-wide service-account enumeration. Two distinct new credentials
+passed protected source comparison. The task account verified DPAPI
+readback and the Pi 3 verified root-only storage. No existing account was
+rotated. Keep production routing and assignment changes pending W-067.
+Notification retains the staging results through sender acceptance.
+
+### December 24 sender admission reassessment
+
+W-037 stopped twice before POST. The running task supplies a literal
+IPv4 endpoint while the installed script defaults to a DNS name.
+Both identify svmf. The reviewed template omits the override. The
+principal, task readiness, both addresses and four path checks passed.
+Use the exported action as the baseline and compare the proposed
+arguments with the template before committing either change. Preserve
+the event identifier. No event was replayed.
+
+W-036 installed the files. Verification needed the generated Quadlet
+unit directory. With that directory the check passed. At startup the
+sender rejected the systemd credential metadata. Both new services
+stopped and the relay is disabled. Kuma remained active. No request
+was sent. Check actual metadata using a disposable nonsecret credential
+before correcting the contract. Prove isolation and TLS before sending.
+Notification and Monitoring own both high priority checks. Keep the
+existing handlers until each replacement has its own delivery evidence.
+
+The verified Windows transport returned 200 and Aaron confirmed every
+destination. The atomic file replacement failed the ACL comparison before
+task editing. Content recovered and all four task XML sections matched.
+The recovery copy inherited the private staging permissions and elevated
+owner. Restore the original descriptor from the protected backup. Stage
+under Scripts as the task user. Verify a disposable replacement there
+before switching. Do not repeat the delivery test.
+
+A transient nonsecret Pi 3 credential showed mode 0440, one link and
+owner and group different from the dynamic identity. The HTTP tests mock
+credential checks. Add a metadata test to distinguish the root-managed
+runtime copy from the stored password and reject public access. It
+cannot prove actual sender operation. Require native runtime verification.
+
+### December 24 client cutover
+
+[W-067](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-067-fleet-activation)
+returned matching paired releases and six GET denials. The private
+fleet-continued-20261224 record belongs to Notification through recovery
+review. Preserve the pre-change definition and Windows profile backup.
+
+W-036. The systemd runtime copy was root-owned 0440 inside the service
+directory. The stored file remains 0400. With the corrected check all
+three unit tests passed. The sender started without retries on Kuma
+loopback only. Host port 9487 remained absent. A container POST and
+the installed provider's labeled DOWN and UP each returned 200.
+Aaron confirmed every destination, external five-minute heartbeat,
+ten-minute grace and direct email. He accepted the shared Caddy outage
+risk. These checks did not create an incident. The accepted webhook
+replaced notification 1 in place. Exact database readback matched.
+All 26 assignments including 29 matched before and after, HTTP 5 and
+TCP 6 remained active and heartbeat 16 stayed independent. Verify
+namespace rebinding at the next Kuma replacement. Keep December 18
+partial results unresolved historically. No replay.
+
+W-037. The verified previous ACL was restored using same-directory
+staging under the scheduled identity. The handler matched the reviewed
+source. Only the legacy URL argument was removed. Trigger, principal,
+event argument and processed history were preserved. A separate approved
+change set Queue and removed three automatic restarts. Task XML and
+readiness passed. The single native transport test returned 200 and
+Aaron confirmed all destinations. Scripts must check the next natural
+completion, event key, delivery and pending state before closing.
+No forced task execution. Do not retire either listener.
+
+W-029. Private DNS returned no PTR for the two unidentified GET
+sources or the historic bridge POST address. None of the three
+current Parent containers uses that bridge address. Retain unknown
+attribution until time-matched leases or application records establish it.
+
+### W-029 caller follow-up
+
+UniFi identified the phone and the historical Carputer address.
+Aaron confirmed intentional web visits on both. The retained sample
+showed only GETs from these addresses. Aaron confirmed a separate [Android HTTP dependency](#w-045-android-access).
+
+December 22 at 13:09:01 and 13:09:30 CST, two bridge POSTs returned
+200. Only the sidecar had matching container lifecycle activity within
+ten minutes. No retained sidecar request record linked the prior address
+to that container. Keep the attribution provisional. Check the next
+sidecar replacement against its exact lifecycle and address history.
+Retain both legacy paths until their consumer reviews pass independently.
+
+Windows uses DHCP with no fixed controller reservation. Aaron chose
+to retain the lease and monitor drift. The current address and stable
+Link address passed. Run Test-RepoSyncNotification.ps1 after address
+changes and with the next natural event review. A missing address
+requires investigation even if the other path still works. Keep source
+restrictions and never replay an uncertain event.
+
+### W-045 Android access
+
+Aaron confirmed the installed Android client uses HTTP and offers
+HTTPS. Preserve the current path. The accepted Caddy route allows
+specific source and credential pairs on one POST path. It provides
+no general UI, discovery or management access. Verify the exact
+client, operating modes, source stability and credential storage.
+Do not reuse another sender identity. Confirm trusted TLS and denial
+of unauthorized operations before any controlled test. Return the
+required workflow and receipt or an accepted exception to W-029.
+W-034 retains the independent listener decision.
+
+The [Android listing](https://play.google.com/store/apps/details?id=com.appriseit.mobile&hl=en)
+identifies the client. The [setup guide](https://appriseit.com/mobile/getting-started/)
+documents HTTPS and optional credentials. The [QR guide](https://appriseit.com/qa/mobile-qr-password/)
+describes username and password storage. The [mobile feature list](https://appriseit.com/mobile/)
+also covers remote editing and scheduling. Installed behavior and actual
+feature use remain unverified. Qualify a separate restricted mobile
+identity against the installed API. Aaron subsequently requested [full management](#w-045-full-management-qualification) including editing and scheduling. Test credential handling and the exact
+authentication exchange before choosing between native and proxy
+authentication. Do not widen the existing fleet POST route.
+
+### W-045 full management qualification
+
+Aaron requires the full Android client across existing and future
+configurations. This supersedes the send-only proposal. Assume the
+mobile operator can read destination secrets, change recipients and
+alter schedules, including engineering check-ins. Use a dedicated
+administrative credential independent of every fleet sender. Preserve
+HTTP until the full workflow passes. No production access is implied
+by these offline definitions.
+
+The installed API supports keyed and header-selected configurations,
+attachments, tags, reminders, editing and authentication. Both reverse
+proxies and the backend sidecar currently restrict the request set.
+A fleet sender credential cannot serve this role. The list endpoint
+can return unmasked URLs, so a successful GET requires the same trust
+as a write. The current fleet fixture terminates before forwarding.
+Test the separate mobile and backend boundaries in a disconnected
+runtime using synthetic credentials. Stop at the authorization boundary.
+Do not generate actual reminders or modify production destinations.
+
+The disconnected [authorization check](../../apprise-api/tests/mobile_boundary.py)
+validated both proposed fragments and exercised GET, POST, PUT, PATCH
+and DELETE across configuration, sends, attachments and reminders.
+Both backend source bindings passed. Missing or other credentials,
+a different source, unrelated path and missing backend selector were
+denied. Upstreams were replaced only after native parsing. This does
+not verify forwarding, application authentication, TLS or phone behavior.
+The independent mobile identity must not share a sender password.
+Check the complete client operation set against disposable configurations
+before exposing shared data. Preserve both existing listeners.
+
+### December 25 combined review
+
+The existing W-034 Apprise reminder is unique and enabled for 07:20 CST.
+The scheduler reported active and healthy. A separate one-time Codex
+review for W-034 and W-037 was saved and read back for the same instant.
+It inherits the thread environment. Local access at run time is unproven.
+Aaron should have the Windows workstation online with SSH available.
+If the review is missed, resume from this ledger, check retained records
+immediately and reconcile the reminder without replaying either job.
+
+### W-034 SMTP disposition by owner
+
+All eight successful December 24 roster reads include msmtp, port 8025
+and the Apprise default. Use the two NTP profile reads in place of the
+failed raw-address reads. Counts below describe configuration references.
+They cannot establish event frequency or delivery.
+
+| Owner and hosts | Preserved dependencies | Evidence needed before narrowing access |
+| --- | --- | --- |
+| Server Configs and Monitoring on J1-SVMF | System units, cron, SMART, listchanges and Munin | Verify root handling, local submission and independent contact alerts. |
+| Server Configs on both Pi-hole nodes | Cron, SMART and listchanges | Retain the verified route and check each natural report. |
+| NTP on both time hosts | Cron and root-addressed listchanges | Confirm aliases and source attribution with the maintained SSH profiles. |
+| Monitoring on Pi 3 | Cron, root-addressed listchanges and the direct Kuma port probe | Preserve probe coverage and verify the SMTP alias. |
+| Server Configs on Pi 4 | Cron, SMART and root-addressed listchanges | Reconcile the 05:30 event separately from APT and SMART. |
+| Server Configs on Jetson | Cron and msmtp default | Identify rare failures and confirm the intended relay. |
+
+W-033 owns client verification. W-039 owns the local submission check.
+W-034 requires continuity and denial evidence before either listener
+decision. No send or network restriction occurred during this review.
+
+### W-045 network decision
+
+Aaron selected local Wi-Fi only for administration of all existing and
+future configurations. He reports no external access to Apprise or
+Mailrise. External isolation has not been independently verified here.
+
+Keep the dedicated phone address restriction. An IP match alone does
+not establish Wi-Fi association. Confirm the reservation and source
+seen by both proxies after reconnecting. Check internal DNS and TLS
+for a dedicated mobile name on the HTTPS VIP. Prefer an internal A
+record until an equally narrow IPv6 source is verified. Do not add
+public DNS, external access or a network-wide exception.
+
+Notification and DNS should verify authenticated forwarding, denial
+from other sources and client behavior with disposable data before
+moving the phone. Preserve existing HTTP and SMTP paths pending W-034.
+
+The December 24 preflight returned NXDOMAIN for A and AAAA on both
+resolvers and the DNS VIP for apprise-mobile.local.theama.co. The
+existing proxy certificates on each peer and HTTPS VIP validated for
+that name using the existing proxy SNI. This does not test mobile SNI.
+Prepare internal A only to 10.1.0.56, preserving the VIP PTR. Retain
+fleet-mobile-20261224 under Notification through W-045 acceptance.

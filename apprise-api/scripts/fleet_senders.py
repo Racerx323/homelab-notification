@@ -11,12 +11,12 @@ FIELDS = {"account", "owner", "host", "sources", "stage", "reference"}
 
 
 def register(rows):
-    """Only the reviewed Monitoring pair may share an exact host address set."""
+    """Only the reviewed Monitoring accounts may share an exact host address set."""
     if not isinstance(rows, list) or not rows:
         raise ValueError("expected sender registrations")
     accounts = {}
     assigned = {}
-    monitoring = {"kuma-weekly", "monitoring-supervision"}
+    monitoring = {"kuma-weekly", "monitoring-supervision", "kuma-alerts"}
     for row in rows:
         if not isinstance(row, dict) or set(row) != FIELDS:
             raise ValueError("unexpected registration fields")
@@ -52,7 +52,7 @@ def register(rows):
                     if peer and peer["stage"] != "retired" and addresses != set(map(ipaddress.ip_address, peer["sources"])):
                         raise ValueError("inconsistent Monitoring source sets")
             for ip in addresses:
-                if ip in assigned and {name, assigned[ip]} != monitoring:
+                if ip in assigned and not {name, assigned[ip]} <= monitoring:
                     raise ValueError("unreviewed source overlap")
                 assigned[ip] = name
         accounts[name] = row
