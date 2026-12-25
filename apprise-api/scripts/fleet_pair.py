@@ -8,7 +8,7 @@ import stat
 def handoff(account, read_source, read_sender, first, second):
     """Invoke from the existing coordinator only after both admissions."""
     import bcrypt
-    if account not in ('kuma-alerts', 'windows-reposync'):
+    if account not in ('kuma-alerts', 'windows-reposync', 'ntp-release-51', 'ntp-release-50'):
         raise ValueError('unexpected account')
     left, right = os.fstat(first), os.fstat(second)
     if not (stat.S_ISFIFO(left.st_mode) and stat.S_ISFIFO(right.st_mode)) or os.path.samestat(left, right):

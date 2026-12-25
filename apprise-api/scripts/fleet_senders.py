@@ -11,12 +11,13 @@ FIELDS = {"account", "owner", "host", "sources", "stage", "reference"}
 
 
 def register(rows):
-    """Only the reviewed Monitoring accounts may share an exact host address set."""
+    """Shared sources require the same host, owner and complete address set."""
     if not isinstance(rows, list) or not rows:
         raise ValueError("expected sender registrations")
     accounts = {}
     assigned = {}
     monitoring = {"kuma-weekly", "monitoring-supervision", "kuma-alerts"}
+    nautobot = {"nautobot-weekly", "nautobot-recurring"}
     for row in rows:
         if not isinstance(row, dict) or set(row) != FIELDS:
             raise ValueError("unexpected registration fields")
@@ -44,15 +45,18 @@ def register(rows):
                 raise ValueError("duplicate address")
             addresses.add(ip)
         if row["stage"] != "retired":
+            group = monitoring if name in monitoring else nautobot if name in nautobot else {name}
+            if name in nautobot and (row["host"], row["owner"]) != ("j2-svpi4mf", "Nautobot"):
+                raise ValueError("wrong Nautobot host or owner")
             if name in monitoring:
                 if row["host"] != "j2-svpi3bmf" or row["owner"] != "Monitoring":
                     raise ValueError("wrong Monitoring host or owner")
-                for other in monitoring - {name}:
-                    peer = accounts.get(other)
-                    if peer and peer["stage"] != "retired" and addresses != set(map(ipaddress.ip_address, peer["sources"])):
-                        raise ValueError("inconsistent Monitoring source sets")
+            for other in group - {name}:
+                peer = accounts.get(other)
+                if peer and peer["stage"] != "retired" and addresses != set(map(ipaddress.ip_address, peer["sources"])):
+                    raise ValueError("inconsistent source sets")
             for ip in addresses:
-                if ip in assigned and not {name, assigned[ip]} <= monitoring:
+                if ip in assigned and assigned[ip] not in group:
                     raise ValueError("unreviewed source overlap")
                 assigned[ip] = name
         accounts[name] = row

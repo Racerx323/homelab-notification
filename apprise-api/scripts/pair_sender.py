@@ -17,10 +17,19 @@ controller = server/'Nautobot/ansible/scripts/run-weekly-sender.py'
 probe = """
 import os,stat,secrets,sys,socket
 from pathlib import Path
-p=Path('/etc/kuma-alerts/apprise-password')
+host, directory, mode = {
+    'alerts': ('j2-svpi3bmf', 'kuma-alerts', 0o400),
+    'ntp51': ('j2-svntp1', 'ntp-release-check', 0o600),
+    'ntp50': ('j2-svntp', 'ntp-release-check', 0o600)
+}[sys.argv[2]]
+p=Path('/etc')/directory/'apprise-password'
+if directory=='ntp-release-check':
+    d=p.parent.lstat()
+    if not stat.S_ISDIR(d.st_mode) or d.st_uid or d.st_gid or stat.S_IMODE(d.st_mode)!=0o700:
+        raise SystemExit(1)
 s=p.lstat()
-if (socket.gethostname()!='j2-svpi3bmf' or Path('/proc/sys/kernel/random/boot_id').read_text().strip()!=sys.argv[1]
-        or s.st_uid!=0 or not stat.S_ISREG(s.st_mode) or stat.S_IMODE(s.st_mode)!=0o400
+if (socket.gethostname()!=host or Path('/proc/sys/kernel/random/boot_id').read_text().strip()!=sys.argv[1]
+        or s.st_uid!=0 or not stat.S_ISREG(s.st_mode) or stat.S_IMODE(s.st_mode)!=mode
         or s.st_nlink!=1 or not secrets.compare_digest(p.read_bytes(),sys.stdin.buffer.read(50))):
     raise SystemExit(1)
 print('match')
@@ -52,8 +61,8 @@ if ($c.UserName -cne "windows-reposync" -or $c.GetNetworkCredential().Password -
 
 
 def main(mode, expected, code, kind='alerts'):
-    require(kind in ('alerts','reposync'))
-    account = 'windows-reposync' if kind == 'reposync' else 'kuma-alerts'
+    account = {'alerts':'kuma-alerts', 'reposync':'windows-reposync',
+               'ntp51':'ntp-release-51', 'ntp50':'ntp-release-50'}[kind]
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     require(mode in ('check', 'stage'))
 
@@ -67,7 +76,10 @@ def main(mode, expected, code, kind='alerts'):
     verify()
     stage['check_access']()
     ssh = stage['SSH']
-    boot = run(ssh+['cat /proc/sys/kernel/random/boot_id']).decode() if kind == 'alerts' else None
+    if kind in ('ntp51', 'ntp50'):
+        alias = 'ntp1' if kind == 'ntp51' else 'ntp'
+        ssh = ssh[:-1] + ['-i',str(Path.home()/'.ssh/ed25519'),'ama@'+alias+'.local.theama.co']
+    boot = run(ssh+['cat /proc/sys/kernel/random/boot_id']).decode() if kind != 'reposync' else None
 
     def source():
         return run(['doppler','secrets','get',account.upper().replace('-', '_')+'_PASSWORD','--plain',*stage['CONFIG']])
@@ -77,9 +89,11 @@ def main(mode, expected, code, kind='alerts'):
         if kind == 'reposync':
             windows_check(data)
             return data
-        require(run(ssh+[shlex.join(['sudo','-n','/usr/bin/python3','-IB','-c',probe,boot])],data)==b'match')
+        require(run(ssh+[shlex.join(['sudo','-n','/usr/bin/python3','-IB','-c',probe,boot,kind])],data)==b'match')
         return data
 
+    if kind in ('ntp51','ntp50'):
+        require(len(source()) == 48)
     if mode == 'check':
         confirmed()
         print('matched')

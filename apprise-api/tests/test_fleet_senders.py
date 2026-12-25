@@ -38,6 +38,15 @@ class FleetSenders(unittest.TestCase):
             with self.subTest(fields=list(change)), self.assertRaises(ValueError):
                 register([first, second | change])
 
+    def test_recurring_is_distinct_and_bound_to_pi4(self):
+        rows = register(self.rows)
+        recurring = rows["nautobot-recurring"]
+        others = [row for row in self.rows if row is not recurring]
+        for change in (dict(host="other"), dict(sources=recurring["sources"][:1]),
+                       dict(owner="Monitoring"), dict(account="unapproved")):
+            with self.assertRaises(ValueError):
+                register(others + [recurring | change])
+
     def test_monitoring_accounts_only(self):
         accounts = register(self.rows)
         kuma = accounts["kuma-weekly"]

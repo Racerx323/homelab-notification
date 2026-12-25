@@ -54,10 +54,10 @@ operator receipt or acknowledgement.
    python3 -B -m unittest discover -s apprise-api/tests -p test_fleet_senders.py
    ```
 
-   The registry permits one shared host. All three Monitoring workloads
-   must declare the same exact addresses on j2-svpi3bmf. Reject partial
-   overlap, other accounts and wider subnets. Proposed entries grant
-   no access. Keep Nautobot first, supervision second and Kuma separate.
+   Monitoring accounts on j2-svpi3bmf and the two Nautobot workloads
+   on j2-svpi4mf may each share their own host's exact addresses.
+   Keep separate credentials. The recurring account is proposed only.
+   Reject partial overlap or sharing between groups.
 
 2. **Stage one credential.** Obtain staging authority. Complete both
    nonmutating edge preflights before sender creation. Recheck immediately
@@ -182,3 +182,15 @@ Check [Windows permissions](../../../homelab-scripts/windows/wsl-code-directory-
 and [Kuma namespace isolation](../../../homelab-monitoring-observability/uptime-kuma/operations/alerts/README.md)
 before activation. Preserve direct HTTP loopback for the Netdata release
 checker and container updater. Review LAN HTTP separately from SMTP.
+
+## NTP credential handoff
+
+W-018 uses [paired admission](../scripts/pair_sender.py) with ntp51 then
+ntp50. The existing sender project owns NTP_RELEASE_51_PASSWORD and
+NTP_RELEASE_50_PASSWORD. Require distinct 48-character values from the
+approved first issuance. Compare against the matching protected host file
+over pinned SSH. Only the verifier enters the paired controller.
+Use a separate reviewed inactive scope for each. Stop on partial staging.
+Never regenerate a missing half or reuse the other host's credential.
+Do not activate either sender until the replacement route passes on both
+proxies and the VIP. Proposed accounts carry no staging authority.

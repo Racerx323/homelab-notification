@@ -2791,3 +2791,29 @@ current forwarding and firewall state for recovery. Stop at lost service,
 unexplained caller or bypass. Restore the affected publication under the
 approved recovery branch and verify independently before another change.
 No port restriction, notification replay or alias edit occurred.
+
+## December 25 caller and verifier checks
+
+W-045. Aaron identified Apprise Android 0.9.3 and confirmed the reserved
+address matches the mobile edge rule. Both proxies had a stale neighbor
+entry and a direct route. Neither local resolver returned a mobile A
+record. API logs showed nine address matches in the bounded review.
+This does not establish the client's authentication or Wi-Fi association.
+The disconnected edge and backend authorization tests passed. Require a
+live Wi-Fi reconnect, trusted mobile SNI and full administration with
+disposable data before migration. Do not widen the fleet sender route.
+
+W-029 and W-039. All eight msmtp profiles reference the Mailrise host
+and port 8025. Both service ports still listen on all IPv4 addresses.
+The 48-hour sample capped at 2,500 lines also identified Pi 3, Pi 4,
+Windows and svmf in API records. The Mailrise sample gave no reliable
+peer matches. Preserve rare senders, internal bridge traffic, loopback
+and the TCP probe. Do not infer inactivity. Qualify accepted and denied
+paths before any restriction.
+
+NTP W-018. Both isolated pair handoffs passed using distinct private
+pipes and disposable passwords, including mismatched readback rejection
+and actual .51 then .50 Caddy verification. Five original verifiers and
+the same selected release were observed on both live edges. Neither
+sender has a staged password. W-031 registered the separate proposed
+Nautobot recurring identity. Keep all new identities inactive.

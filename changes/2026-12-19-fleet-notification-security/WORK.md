@@ -37,6 +37,9 @@ The [standby delivery routes passed](RESULT.md#w-040-standby-routing-decision).
 
 ## Next action
 
+W-045. [Address confirmed](RESULT.md#december-25-caller-and-verifier-checks). Verify the reconnected phone at both proxies.
+Qualify internal DNS, TLS and full management on local Wi-Fi before retiring HTTP.
+
 W-029. [Eight defaults verified](RESULT.md#december-25-caller-reconciliation-and-separate-restrictions). Correlate bridge identities at replacement and SMTP sources on natural events. W-034 has separate HTTP and SMTP proposals.
 
 W-035. [Authenticated delivery and timer recovery passed](RESULT.md#w-035-checker-activation).
@@ -73,7 +76,7 @@ Link proof back to each requesting owner for independent acceptance.
 | W-022 | AC-002 | Resolved | [Solo delivery, attendance and silence verified](RESULT.md#w-022-solo-delivery-qualification). Evidence returned to W-021 and W-023. Preserve shared delivery risk and independent recovery requirements. |
 | W-026 | AC-003 | Resolved | [Initial startup failed](RESULT.md#svmf-reboot-and-recovery). [Automatic guarded return passed](RESULT.md#december-22-automatic-backend-return). Retain the local tag and immutable service pin. |
 | W-027 | AC-003 | Resolved | [Verified removal](RESULT.md#svmf-reboot-and-recovery) before reboot and absence after recovery. |
-| W-028 | AC-005 | In progress | [Standing reminders](RESULT.md#standing-reminders) verified. [W-040 retirement verified](RESULT.md#w-028-december-21-retirement). [December 22 reminder retired](RESULT.md#w-028-preferred-retirement). Keep the legacy test pending manual ownership review. |
+| W-028 | AC-005 | In progress | [Standing reminders](RESULT.md#standing-reminders) verified. [W-040 retirement verified](RESULT.md#w-028-december-21-retirement). [December 22 reminder retired](RESULT.md#w-028-preferred-retirement). The December 25 inventory contained only seven upcoming checks. The older test was absent. Its disposition is unknown. Review ownership only if it reappears. |
 | W-029 | AC-004 | In progress | [Source inventory](RESULT.md#w-029-consumer-inventory) and [eight host mail checks](RESULT.md#w-029-fleet-mail-cross-check) recorded. Use the confirmed NTP aliases. The direct .51 entry remains stale. Notification owns the [consumer inventory](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#fleet-migration-tracking). Reconcile source and authorized usage evidence for ports 8000 and 8025, including rare jobs and internal dependencies. Close when every consumer has an owner, transport, evidence and migration or exception reference. W-045 owns Android. Check [historical bridge use](RESULT.md#w-029-caller-follow-up). Return separate HTTP and SMTP migration evidence to W-034. |
 | W-032 | AC-004 | In progress | [Read-only assessment](RESULT.md#read-only-boundary-assessment) complete. Notification and Network to reconcile source controls, switch isolation and W-033 client needs before selecting changes. Close on accepted protection or documented exceptions and evidence that existing SMTP clients and downstream delivery remain compatible. |
 | W-033 | AC-004 | In progress | [Client groups](RESULT.md#client-decisions) reviewed offline. [Both Pi-hole controlled routes passed](RESULT.md#w-040-preferred-deployment). Server Configs to reconcile effective per-user routes, source controls and overrides with W-029 and W-032. Migrate only after settings are qualified and separately approved. Verify fresh installs, existing mail routes and receipt or record explicit exceptions. |
@@ -135,7 +138,7 @@ Stop before a real message or dashboard change.
   "last_reconciled": "2026-12-25",
   "next_action": "W-029",
   "blocked_by": [
-    "W-034 needs independent HTTP and SMTP caller dispositions and continuity evidence"
+    "W-034 HTTP retirement needs W-045 Android administration over local Wi-Fi HTTPS and complete caller coverage. SMTP separately needs W-039 route and continuity evidence."
   ],
   "decisions": [],
   "reviews": [
