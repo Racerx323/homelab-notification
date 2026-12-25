@@ -2,18 +2,21 @@
 
 ## Current position
 
+December 25. [Both scheduled receipts confirmed, both listeners still exposed on IPv4](RESULT.md#december-25-listener-and-receipt-review).
+
+December 25. [Kuma subjects passed](RESULT.md#w-036-subject-verification).
+[W-039 delivery confirmed](RESULT.md#w-039-confirmed-delivery). [Munin routing passed](RESULT.md#w-039-replacement-activation).
+
 December 24. [Full mobile management](RESULT.md#w-045-full-management-qualification)
 covers current and future configurations. Aaron selected [local Wi-Fi only](RESULT.md#w-045-network-decision). Verify phone source, private DNS and TLS, then qualify dedicated credentials and both proxy layers before migration.
 
-December 24. [Windows hardening and sender custody](RESULT.md#windows-hardening-and-credential-custody). [Caddy activation passed](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-067-fleet-activation). [Clients migrated](RESULT.md#december-24-client-cutover). Verify the next scheduled Windows event.
+December 24. [Windows hardening and sender custody](RESULT.md#windows-hardening-and-credential-custody). [Caddy activation passed](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-067-fleet-activation). [Clients migrated](RESULT.md#december-24-client-cutover). See the [December 25 scheduled reviews](RESULT.md#december-25-scheduled-reviews).
 
 December 24. [Kuma weekly delivery verified](RESULT.md#w-035-checker-activation). [Fleet mail checks](RESULT.md#w-029-fleet-mail-cross-check) cover eight hosts. [Application checks and sender qualification](RESULT.md#december-24-application-checks) advanced. Application coverage remains open.
 
 December 22. [W-022 solo delivery qualified](RESULT.md#w-022-solo-delivery-qualification). Test grants retired. No production incident authority remains.
 Reassess delivery for a changed route, responder or escalation policy.
-For [NTP W-018](../../../homelab-ntp/changes/2026-12-13-serial-shm-trial/WORK.md#next-action),
-retain the verified December 25 check-in. After review, reconcile
-delivery and ownership under W-028 before requesting retirement.
+W-028 retired the three December 25 check-ins and verified Netdata W-059.
 
 December 22. [svmf recovered manually after the approved reboot](RESULT.md#svmf-reboot-and-recovery). [Automatic startup passed on the second reboot](RESULT.md#december-22-automatic-backend-return). W-027 is complete. January 4 scheduler readback passed.
 
@@ -34,21 +37,22 @@ The [standby delivery routes passed](RESULT.md#w-040-standby-routing-decision).
 
 ## Next action
 
-W-029. [NTP profiles and request classes reconciled](RESULT.md#december-24-sender-reconciliation). Identify historical bridge traffic, management clients and SMTP coverage before restriction.
+W-029. [Eight defaults verified](RESULT.md#december-25-caller-reconciliation-and-separate-restrictions). Correlate bridge identities at replacement and SMTP sources on natural events. W-034 has separate HTTP and SMTP proposals.
 
 W-035. [Authenticated delivery and timer recovery passed](RESULT.md#w-035-checker-activation).
 Aaron to review the first scheduled run December 28 at 10:15 CST.
 W-040 still awaits natural report evidence.
 
 W-034. [Guarded Pi 4 schedule installed](RESULT.md#w-034-guarded-pi-4-schedule).
-Aaron to review retained 05:30 evidence December 25 at 07:20 CST. Verify
-W-028 delivery and retire only the matched reminder after review.
+[December 25 scan and Discord evidence](RESULT.md#december-25-scheduled-reviews) passed.
+
 Preserve aliases and both listeners pending the separate caller decisions.
-W-044 reconciled the four historical cases. Verify unresolved sender behavior with W-036 through W-039.
-W-039 received the rebuild proof. Verify local SMTP isolation and receipt.
+W-044 reconciled the four historical cases. Check W-038 at its scheduled run and retain W-039 isolation work.
+W-039. Preserve the confirmed Munin loopback route. Prove allowed and denied SMTP paths with W-034 before restriction.
 W-038 [installed and read back](RESULT.md#w-038-sender-installation). Include the natural run in the December 28 W-035 review.
-W-037 needs the December 25 04:00 CST run reviewed with W-034 at 07:20 CST. Check both source addresses, event key, task result, pending state and receipt.
-W-036 passed the labeled provider checks. Verify rebinding at Kuma replacement.
+W-037 closed. Keep the Windows DHCP drift check. No replay.
+
+W-036. [Subjects verified](RESULT.md#w-036-subject-verification). Preserve the namespace and existing assignments.
 W-042 can map image qualification and recovery independently.
 
 ## Standing limits and handoffs
@@ -73,12 +77,12 @@ Link proof back to each requesting owner for independent acceptance.
 | W-029 | AC-004 | In progress | [Source inventory](RESULT.md#w-029-consumer-inventory) and [eight host mail checks](RESULT.md#w-029-fleet-mail-cross-check) recorded. Use the confirmed NTP aliases. The direct .51 entry remains stale. Notification owns the [consumer inventory](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#fleet-migration-tracking). Reconcile source and authorized usage evidence for ports 8000 and 8025, including rare jobs and internal dependencies. Close when every consumer has an owner, transport, evidence and migration or exception reference. W-045 owns Android. Check [historical bridge use](RESULT.md#w-029-caller-follow-up). Return separate HTTP and SMTP migration evidence to W-034. |
 | W-032 | AC-004 | In progress | [Read-only assessment](RESULT.md#read-only-boundary-assessment) complete. Notification and Network to reconcile source controls, switch isolation and W-033 client needs before selecting changes. Close on accepted protection or documented exceptions and evidence that existing SMTP clients and downstream delivery remain compatible. |
 | W-033 | AC-004 | In progress | [Client groups](RESULT.md#client-decisions) reviewed offline. [Both Pi-hole controlled routes passed](RESULT.md#w-040-preferred-deployment). Server Configs to reconcile effective per-user routes, source controls and overrides with W-029 and W-032. Migrate only after settings are qualified and separately approved. Verify fresh installs, existing mail routes and receipt or record explicit exceptions. |
-| W-034 | AC-004 | Blocked | High. [Listener decisions](RESULT.md#w-034-listener-review) require W-029 consumer dispositions. Verify the [Pi 4 schedule](RESULT.md#w-034-guarded-pi-4-schedule) at the next natural event. No alias change or replay. Aaron approved separate decisions after migration for HTTP 8000 and SMTP 8025. Require negative access, continuity and recovery checks per listener. No restriction yet. |
+| W-034 | AC-004 | Blocked | High. [Listener decisions](RESULT.md#w-034-listener-review) require W-029 consumer dispositions. [Pi 4 schedule verified](RESULT.md#december-25-scheduled-reviews). No alias change or replay. Aaron approved separate decisions after migration for HTTP 8000 and SMTP 8025. Require negative access, continuity and recovery checks per listener. No restriction yet. |
 | W-035 | AC-004 | In progress | [Offline qualification](RESULT.md#w-035-shared-host-qualification) passed. W-015 and W-022 passed. Inactive pairing passed. [Checker activated](RESULT.md#w-035-checker-activation). Verify its first scheduled result. Apply [active-monitoring W-005](../../../homelab-monitoring-observability/changes/2026-11-23-uptime-kuma-active-monitoring/WORK.md) if an alert route changes. |
-| W-036 | AC-004 | Complete | [Kuma migrated](RESULT.md#december-24-client-cutover). Monitoring owns the replacement check. Preserve earlier partial results. |
-| W-037 | AC-004 | In progress | [Windows migrated](RESULT.md#december-24-client-cutover). Scripts to verify the next scheduled event, state and receipt. |
+| W-036 | AC-004 | In progress | [Subject regression](RESULT.md#december-25-kuma-subjects). [Subjects confirmed](RESULT.md#w-036-subject-verification). [Kuma migrated](RESULT.md#december-24-client-cutover). Monitoring owns the replacement check. Preserve earlier partial results. |
+| W-037 | AC-004 | Resolved | [Windows migrated](RESULT.md#december-24-client-cutover). [Scheduled delivery confirmed](RESULT.md#december-25-listener-and-receipt-review). Check source drift after address changes. |
 | W-038 | AC-004 | In progress | [Assessment complete](RESULT.md#w-038-svmf-container-update-sender). [Installed](RESULT.md#w-038-sender-installation). Verify scheduled outcome and any due receipt before accepting the local exception. |
-| W-039 | AC-004 | In progress | [Local SMTP assessment](RESULT.md#w-039-munin-and-ntpviz-local-smtp) complete. [Live binding passed once](../../../homelab-monitoring-observability/changes/2026-12-20-munin-contact-assurance/RESULT.md#w-045-december-24-check). [Scheduled detection passed](../../../homelab-monitoring-observability/changes/2026-12-20-munin-contact-assurance/RESULT.md#private-monitor-29). W-046 returned isolated rebuild proof. Notification to reconcile isolation and receipt or an explicit exception. |
+| W-039 | AC-004 | In progress | [Local SMTP assessment](RESULT.md#w-039-munin-and-ntpviz-local-smtp) complete. [Live binding passed once](../../../homelab-monitoring-observability/changes/2026-12-20-munin-contact-assurance/RESULT.md#w-045-december-24-check). [Scheduled detection passed](../../../homelab-monitoring-observability/changes/2026-12-20-munin-contact-assurance/RESULT.md#private-monitor-29). W-046 returned isolated rebuild proof. [Both .50 receipts confirmed](RESULT.md#w-039-confirmed-delivery). Reconcile listener isolation or an explicit exception separately. |
 | W-040 | AC-004 | In progress | Server Configs owns [Pi-hole enrollment](RESULT.md#w-040-pi-hole-enrollment-assessment). [Offline qualification](RESULT.md#w-040-offline-qualification) complete. [Host checks](RESULT.md#w-040-installed-profile-verification) found a guard dependency. W-008 cleared standby accounting. [Standby installed](RESULT.md#w-040-standby-deployment), [scheduled review complete](RESULT.md#w-040-december-21-review), [direct test passed](RESULT.md#w-040-controlled-needrestart-report), [standby routing accepted](RESULT.md#w-040-standby-routing-decision). [Preferred transaction and recovery passed offline](RESULT.md#w-040-preferred-qualification). [Bundle reviewed](RESULT.md#w-040-preferred-release-review). [Preferred installed and controlled routes accepted](RESULT.md#w-040-preferred-deployment). [Scheduled review returned to W-033](RESULT.md#december-22-scheduled-review). Await attributable natural reports. |
 | W-041 | AC-004 | Resolved | Storage [retired the Pi 4 SelfTest mail](RESULT.md#w-041-pilot-mail-retirement). Check natural events and revalidate on hook upgrade or disk replacement. Preserve other warnings and monitoring. |
 | W-042 | AC-001 | In progress | [Nautobot assessment](../../../homelab-server-configs/Nautobot/docs/ROADMAP.md#w-042-application-update-assessment) complete. Per-choice alerts passed offline checks. Nautobot owns release qualification, approval, deployment and rehearsed recovery. W-015 owns transport. |
@@ -128,24 +132,24 @@ Stop before a real message or dashboard change.
   "project": "fleet-notification-security",
   "owner": "homelab-notification",
   "status": "in-progress",
-  "last_reconciled": "2026-12-24",
+  "last_reconciled": "2026-12-25",
   "next_action": "W-029",
   "blocked_by": [
     "W-034 needs independent HTTP and SMTP caller dispositions and continuity evidence"
   ],
   "decisions": [],
-  "reviews": [{
-    "task": "W-034", "due": "2026-12-25", "kind": "review",
-    "resume": "2026-12-25T07:20-06:00", "reminder": "verified", "owner": "Aaron",
-    "step": "Resume Codex to review the 05:30 Pi 4 run and 04:00 Windows W-037 event. Have the Windows workstation available.",
-    "evidence": "Check cron, both scan units, relay, destinations and rejections. Check Windows source addresses, task history, processed key and pending marker. If missed, read retained logs promptly. Do not replay.",
-    "deadline": null
-  }, {
-    "task": "W-035", "due": "2026-12-28", "kind": "review",
-    "resume": "2026-12-28T10:15-06:00", "reminder": "verified", "owner": "Aaron",
+  "reviews": [
+  {
+    "task": "W-035",
+    "due": "2026-12-28",
+    "kind": "review",
+    "resume": "2026-12-28T10:15-06:00",
+    "reminder": "verified",
+    "owner": "Aaron",
     "step": "Resume Codex for Kuma W-035 and the W-038 sender run. No console needed.",
     "evidence": "Check each journal, pending state and timer promptly if missed. Verify any due receipts. If W-038 is active, follow to completion within its one-hour service limit. No replay.",
     "deadline": null
-  }]
+  }
+]
 }
 ```

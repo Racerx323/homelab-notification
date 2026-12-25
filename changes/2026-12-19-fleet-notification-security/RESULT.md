@@ -2614,3 +2614,180 @@ existing proxy certificates on each peer and HTTPS VIP validated for
 that name using the existing proxy SNI. This does not test mobile SNI.
 Prepare internal A only to 10.1.0.56, preserving the VIP PTR. Retain
 fleet-mobile-20261224 under Notification through W-045 acceptance.
+
+## December 25 scheduled reviews
+
+W-028. The short SSH alias had no pin. The verified inventory address,
+account and existing identity reached J1-SVMF. JSON negotiation restored
+scheduler readback. The Discord reader omitted Notification labels.
+The initial eight tests passed with a bounded project and task marker. The installed
+copy matched the tested source. Restart the reader session to pick up
+the change. Notification retains the previous reader and reminder evidence
+in portfolio-20261225-review through verification and authorized retirement.
+
+The corrected reader confirmed the unique 07:15 Nautobot, 07:20
+Notification W-034 and 09:00 NTP Discord posts. Each unchanged receipt
+matched a single successful run with no next occurrence. All three
+check-ins are closed. Service evidence remains separate.
+
+W-034. Pi 4 cron dispatched at 05:30:01 CST. The observer and guarded
+measurement deactivated successfully. Three Mailrise requests returned
+200 at 05:30:04, :10 and :18 with corresponding Discord posts. No relay
+rejection appeared in that minute. Concurrent schedules prevent assigning
+all three messages to this host. Keep both listener decisions and natural
+report attribution open. No replay.
+
+W-037. Windows SSH refused the connection. Local PowerShell on AWESOME
+verified both expected preferred addresses, the 04:01:30 sync event,
+its exact processed key under C:\Scripts, no pending file and notifier
+result zero after the 04:01:31 launch. The relay returned 200 at 04:01:34
+with a coincident Discord post. Timing alone cannot prove the sender
+or receipt on every destination. Check destination evidence before closure.
+
+The installed reader matched the expanded source and all nine tests passed. It matched WSL GitHub Repo
+Sync at 04:01:34 and Needrestart on j2-svpi4mf at 05:30:04 CST on Discord.
+The later two Needrestart messages remain unattributed here. Neither
+Discord nor HTTP proves Pushover or email receipt.
+
+W-028 used the protected route after checking three enabled destinations,
+scheduler health, duplicates and capacity. Netdata W-059 was created once.
+The bounded read adds an occurrences array. Checking it separately verified
+one December 28 09:15 CST occurrence and the identical definition. Cleanup
+preview selected only the three closed receipts. Each immediate reread
+matched, deletion returned 204 and the surviving inventory matched after
+each removal. Seven definitions remain. Retain the private creation,
+closure and retirement records through owner reconciliation.
+
+## December 25 Kuma subjects
+
+W-036 reopened after Aaron reported missing subjects. The live Pi 3 relay
+matched the original sender. Its strict three-field contract and the
+dashboard template both omitted title. The relay now supplies the title
+from the validated state without any dashboard, namespace or credential
+change. Existing intercepted tests did not check outbound JSON. Added
+both states, body preservation and rejection of an override. Three local
+tests passed. Pending live replacement and labeled destination checks.
+
+## December 25 replacement alert gap
+
+Aaron reported missing .50 reboot notifications. [NTP W-024](../../../homelab-ntp/changes/2026-12-13-serial-shm-trial/WORK.md#w-024-execution)
+recorded a real interruption. Kuma monitor 3 recorded DOWN and UP at
+10:35:33 and 10:40:33 CST. The SSH polls straddled the reboot. The relay
+returned 200 twice. Apprise logged Discord, Pushover and Mailgun sends.
+Discord had matching markers. Recipient push and inbox arrival remain
+unknown. Compare the labeled W-036 tests before inferring a delivery
+failure. No event replay.
+
+W-039. The .50 RRD advanced but only .51 had eight graph contacts.
+The 10:35 Munin notification was .51 recovery. The
+[replacement procedure](../../../homelab-monitoring-observability/Munin/docs/j2-svntp-onboarding.md)
+deliberately excludes .50 graphs and transport pending qualification.
+The contact observer checks that configuration. It cannot flag this
+coverage gap. Notification and Monitoring must qualify exact host,
+graph and transport mappings, gate, observer and rebuild inputs before
+a separately approved activation. Preserve existing origins. Require
+native limits, problem and recovery receipt and independent checks.
+Keep w060-ntp-20261225 evidence through W-039 reconciliation.
+
+### W-036 subject verification
+
+December 25. Backed up the approved relay, installed the reviewed
+sender on j2-svpi3bmf and restarted only kuma-alerts. Podman exposed
+no health field. The application answered in the unchanged private
+namespace before and after. Both labeled 10:59 CST test posts returned
+200. Apprise logged all six sends. Discord recorded Kuma DOWN and UP.
+Aaron confirmed both subjects on Pushover and email. Subject repair
+accepted. This does not establish receipt of earlier .50 notifications.
+Notification retains the w060-ntp-20261225 backup and receipts through
+relay recovery review.
+
+[Monitoring W-047](../../../homelab-monitoring-observability/changes/2026-12-20-munin-contact-assurance/RESULT.md#w-047-replacement-alerts)
+owns the offline qualification of all ten replacement origins, including
+the independent ntpviz include. [Native selection, include integrity and rollback passed offline](../../../homelab-monitoring-observability/changes/2026-12-20-munin-contact-assurance/RESULT.md#w-047-offline-return). W-039 remains open for live activation and receipt. The existing exact sender is restricted to .51.
+
+## W-039 replacement activation
+
+[Monitoring W-047](../../../homelab-monitoring-observability/changes/2026-12-20-munin-contact-assurance/RESULT.md#w-047-master-activation)
+verified all ten .50 routes and preserved the prior ten on December 25.
+No alert transitioned during verification. The next step is qualifying
+the .50 sender and receipt chain under the [one-use procedure](../../../homelab-monitoring-observability/Munin/docs/ntp-contact-reviews.md#one-use-exact-sender-and-receipt-confirmation).
+Keep the historical .51 inputs sealed. Require downstream confirmation
+of the problem before recovery. Return both receipts to W-047. Existing
+listener isolation work remains separate.
+
+## W-039 confirmed delivery
+
+December 25 CST. The approved .50 ntp_health CRITICAL test reached
+Apprise at 11:46:31. Aaron confirmed all three destinations before
+the OK test at 11:46:57. He confirmed that second message on Pushover,
+Discord and email too. SMTP accepted both exact messages and the helper
+recorded success. Apprise logged all six sends. Discord showed matching
+NTP and Munin times. Its generic WARNING markers do not identify the
+two states. Aaron's direct confirmations distinguish the messages.
+
+The [sender](../../../homelab-monitoring-observability/Munin/scripts/replacement_delivery.py)
+checked the accepted activation, live gate, fixed envelopes and message
+bytes. Recovery refused to proceed without the problem confirmation.
+Both remote receipt identities matched. Notification retains the
+sealed inputs, consumed receipts, acknowledgements and provider logs
+under w060-ntp-20261225 through acceptance review and authorized disposal.
+No replay or production fault. [Monitoring AC-003](../../../homelab-monitoring-observability/changes/2026-12-20-munin-contact-assurance/RESULT.md#w-047-delivery-acceptance)
+is complete. Listener isolation remains open.
+
+## December 25 listener and receipt review
+
+Aaron confirmed exactly one Pushover and one email for each December 25
+message already matched on Discord, Windows sync at 04:01:34 and Pi 4
+Needrestart at 05:30:04 CST. W-037 passed. The later two messages at
+05:30 remain unattributed. No test was repeated.
+
+W-029 and W-039. Strict SSH confirmed J1-SVMF. Both 8000 and 8025 bind
+all IPv4 addresses. Host DNAT targets the API and Mailrise respectively.
+Forward policy accepts traffic. This does not establish external reachability.
+The December 22 sidecar was replaced at 13:05:21 CST before the two
+13:09 POSTs. Current containers started at 14:29. No matching sidecar log
+survived in that interval. Podman also reported undecodable pull-error
+events. Current addresses cannot identify earlier .12 or gateway callers.
+Mailrise logs yielded no IPv4 attribution. No basis to retire either port.
+
+At the next replacement Notification should record old and new container
+IDs, addresses and request timestamps on both sides. Compare management
+requests separately from POSTs. Keep Android management, Nautobot recurring
+protection, local checker and backend dependencies until individually
+qualified. [NTP W-018](../../../homelab-ntp/changes/2026-12-09-source-upgrades/RESULT.md#w-018-offline-qualification)
+registers two proposed accounts only. For SMTP retain the eight-host
+[roster](#w-034-smtp-disposition-by-owner), including root, cron and rare
+failures. Verify overrides, source restrictions and return paths before
+separate W-034 decisions. Neither binding changed.
+
+## December 25 caller reconciliation and separate restrictions
+
+Strict SSH and hostname checks confirmed all eight Linux hosts use
+the Apprise account by default through Mailrise 8025. All eight have
+a default alias. Only the Pi 4 lacked an explicit root alias. Its
+default route and accepted scheduled receipt remain in force. The
+checked root, home and Nautobot user paths contained no msmtp overrides.
+This cannot cover application-specific account selections. The seven
+non-Jetson hosts also have a Mailgun route. Preserve it independently.
+
+The available API container log subset separates sidecar, Mailrise,
+Pi 3, Windows, Pi 4, management and bridge sources. The gateway also
+carries scheduling operations and a notification POST on December 24
+at 08:58:20 CST. A known SSH-to-loopback sender exists. The timestamp
+does not establish process identity. The prior .12 requests predate the
+current address assignment. Mailrise returned two log lines without
+usable client source records. Do not use these partial counts to retire
+rare callers. At container replacement compare address and lifetime on
+both sides. At the next natural relay event correlate source and alias
+without logging bodies, recipients or credentials.
+
+| Listener | Preserve and migrate | Decision and acceptance |
+| --- | --- | --- |
+| API 8000 | Retain internal Mailrise and sidecar forwarding, loopback management, reminders, W-038 and Netdata W-059. Resolve Android W-045, Pi 3 probe, recurring Nautobot W-031 and [both NTP senders](../../../homelab-ntp/changes/2026-12-09-source-upgrades/PLAN.md#w-018-activation-proposal). | Keep current publication. After verified migrations, restrict external ingress before DNAT. Confirm allowed local jobs and both edge backends. Require denied LAN and direct bridge bypass tests. |
+| SMTP 8025 | Retain all eight host routes and Munin IPv4 loopback. Verify root, cron, SMART, APT, Pi-hole natural mail, local and remote reporting independently. | Keep current publication. Qualify explicit source controls for both families, including on-link and bridge traffic. Verify accepted relay paths, denied unlisted clients and delivery recovery. |
+
+W-034 needs a separate approved operation per listener. Preserve the
+current forwarding and firewall state for recovery. Stop at lost service,
+unexplained caller or bypass. Restore the affected publication under the
+approved recovery branch and verify independently before another change.
+No port restriction, notification replay or alias edit occurred.

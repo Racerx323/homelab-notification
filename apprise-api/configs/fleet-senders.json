@@ -2,6 +2,8 @@
   {"account":"nautobot-weekly","owner":"Nautobot","host":"j2-svpi4mf","sources":["10.1.2.170","fd36:5aa8:6971:1::170"],"stage":"accepted","reference":"W-015"},
   {"account":"monitoring-supervision","owner":"Monitoring","host":"j2-svpi3bmf","sources":["10.1.3.75","fd36:5aa8:6971:1::75"],"stage":"accepted","reference":"W-022"},
   {"account":"kuma-weekly","owner":"Monitoring","host":"j2-svpi3bmf","sources":["10.1.3.75","fd36:5aa8:6971:1::75"],"stage":"accepted","reference":"W-035"},
-  {"account":"windows-reposync","owner":"Scripts","host":"windows","sources":["10.1.3.141","fd36:5aa8:6971:1:329a:fbf1:cd87:5b72"],"stage":"staged","reference":"W-037"},
-  {"account":"kuma-alerts","owner":"Monitoring","host":"j2-svpi3bmf","sources":["10.1.3.75","fd36:5aa8:6971:1::75"],"stage":"accepted","reference":"W-036"}
+  {"account":"windows-reposync","owner":"Scripts","host":"windows","sources":["10.1.3.141","fd36:5aa8:6971:1:329a:fbf1:cd87:5b72"],"stage":"accepted","reference":"W-037"},
+  {"account":"kuma-alerts","owner":"Monitoring","host":"j2-svpi3bmf","sources":["10.1.3.75","fd36:5aa8:6971:1::75"],"stage":"accepted","reference":"W-036"},
+  {"account":"ntp-release-50","owner":"NTP","host":"j2-svntp","sources":["10.1.0.50","fd36:5aa8:6971:1::50"],"stage":"proposed","reference":"W-018"},
+  {"account":"ntp-release-51","owner":"NTP","host":"j2-svntp1","sources":["10.1.0.51","fd36:5aa8:6971:1::51"],"stage":"proposed","reference":"W-018"}
 ]

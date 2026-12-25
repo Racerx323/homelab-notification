@@ -60,6 +60,19 @@ class Reader(unittest.TestCase):
         self.row["id"] = str(CUTOFF)
         self.assertTrue(self.query(before="2026-12-18T16:17:00Z")["isError"])
 
+    def test_notification_checkin(self):
+        self.row["content"] = "Check-in | Notification W-034 | private"
+        self.assertEqual(h.summarize(self.row, CHANNEL)["topics"],
+                         ["check-in", "Notification W-034"])
+        self.row["content"] = "Notification W-034"
+        self.assertEqual(h.summarize(self.row, CHANNEL)["topics"], [])
+
+    def test_schedule_topics(self):
+        self.row["content"] = "Component: WSL GitHub Repo Sync"
+        self.assertEqual(h.summarize(self.row, CHANNEL)["topics"], ["WSL GitHub Repo Sync"])
+        self.row["content"] = "Needrestart on j2-svpi4mf"
+        self.assertEqual(h.summarize(self.row, CHANNEL)["topics"], ["Needrestart", "j2-svpi4mf"])
+
     def test_interface(self):
         self.assertEqual([t["name"] for t in h.respond(dict(method="tools/list"))["tools"]], [h.TOOL])
         with self.assertRaises(KeyError):

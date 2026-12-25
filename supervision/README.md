@@ -141,6 +141,12 @@ This private path is limited to these reminders. Never expose reminder
 administration through the public edge or use cleartext across the LAN.
 Keep other transport requirements and send approvals intact.
 
+Use the [pinned Parent inventory](../../homelab-monitoring-observability/netdata/ansible/svmf.ini)
+for the SSH account and address. Select the workstation's existing approved
+identity and require strict host-key checking. If a short alias lacks a
+pin, use the inventory target and confirm J1-SVMF. Never enroll a new key
+from a failed attempt. Request JSON explicitly with `Accept: application/json`.
+
 1. Check the owning ledger, retention and operator availability. Use
    [checkin.py](checkin.py) with Python 3.11+ and a future instant with
    an explicit offset. The helper converts to America/Chicago before

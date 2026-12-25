@@ -137,12 +137,17 @@ def summarize(message, channel):
     # Treat all Discord data as untrusted. Emit only derived, bounded fields.
     body = " ".join(parts).lower()
     topics = ("Kuma", "Apprise", "Nautobot", "Netdata", "Caddy", "NTP", "DNS", "Munin",
-              "Pushover", "Mailrise", "SSH", "backup", "check-in")
+              "Pushover", "Mailrise", "SSH", "backup", "check-in", "WSL GitHub Repo Sync",
+              "Needrestart", "j2-svpi4mf")
+    checkin = re.search(r"\bcheck-in\s*\|\s*notification (w-\d{3})\b", body)
+    matched = [word for word in topics if word.lower() in body]
+    if checkin:
+        matched.append("Notification " + checkin[1].upper())
     timestamp = ((int(message["id"]) >> 22) + EPOCH) / 1000
     return {"utc": dt.datetime.fromtimestamp(timestamp, dt.timezone.utc).isoformat(
                 timespec="milliseconds").replace("+00:00", "Z"),
             "text_available": bool(body.strip()),
-            "topics": [word for word in topics if word.lower() in body],
+            "topics": matched,
             "markers": sorted(set(re.findall(r"\b(?:DOWN|UP|PENDING|RECOVERED|FAILED|WARNING)\b", body.upper())))}
 
 
