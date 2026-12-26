@@ -2,13 +2,30 @@
 
 ## Current position
 
+December 25 evening. [W-045 proxy candidate](RESULT.md#w-045-edge-registration) registered. No DNS or sender cutover.
+
+December 25 evening. [Apprise renewal passed](RESULT.md#sidecar-renewal). W-029 verified both NTP host deposits. Keep both listeners.
+
+December 25 evening. [Eight SMTP sources and both Kuma monitors verified](RESULT.md#december-25-caller-and-access-evidence). Keep both listeners.
+
+December 25 evening. [W-034 filters passed in isolation](RESULT.md#w-034-isolated-ingress-checks). Keep both live listeners unchanged.
+
+December 25 evening. W-029 [issued both NTP credentials](RESULT.md#w-029-first-issuance). Both host files subsequently passed readback.
+
+December 25 evening. W-045. [Dual-stack Default LAN HTTPS and DNS](RESULT.md#w-045-default-lan)
+passed isolated checks. Verify real source isolation, both proxy nodes
+and Android on both families before migration.
+Aaron controls optional login in Apprise. No phone credential is pending.
+
+Earlier on December 25. [Mobile qualification passed](RESULT.md#december-25-evening-admission-review) in isolation. Both listener holds remain.
+
 December 25. [Both scheduled receipts confirmed, both listeners still exposed on IPv4](RESULT.md#december-25-listener-and-receipt-review).
 
 December 25. [Kuma subjects passed](RESULT.md#w-036-subject-verification).
 [W-039 delivery confirmed](RESULT.md#w-039-confirmed-delivery). [Munin routing passed](RESULT.md#w-039-replacement-activation).
 
 December 24. [Full mobile management](RESULT.md#w-045-full-management-qualification)
-covers current and future configurations. Aaron selected [local Wi-Fi only](RESULT.md#w-045-network-decision). Verify phone source, private DNS and TLS, then qualify dedicated credentials and both proxy layers before migration.
+covers current and future configurations. Aaron initially selected [local Wi-Fi only](RESULT.md#w-045-network-decision). The backend observed the phone. Verify both proxy layers, private DNS and trusted TLS before migration.
 
 December 24. [Windows hardening and sender custody](RESULT.md#windows-hardening-and-credential-custody). [Caddy activation passed](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-067-fleet-activation). [Clients migrated](RESULT.md#december-24-client-cutover). See the [December 25 scheduled reviews](RESULT.md#december-25-scheduled-reviews).
 
@@ -37,10 +54,10 @@ The [standby delivery routes passed](RESULT.md#w-040-standby-routing-decision).
 
 ## Next action
 
-W-045. [Address confirmed](RESULT.md#december-25-caller-and-verifier-checks). Verify the reconnected phone at both proxies.
-Qualify internal DNS, TLS and full management on local Wi-Fi before retiring HTTP.
+W-045. [Isolated forwarding passed](RESULT.md#w-045-composed-handoff). The [phone credential proposal](RESULT.md#w-045-credential-and-dns-handoff) is superseded. Verify both IP families and Default LAN isolation including routed and translated sources. Qualify both backend credentials and the edge before DNS publication. Verify the phone through both proxies.
+Qualify internal DNS, TLS and full management from wired and Wi-Fi Default LAN clients before retiring HTTP.
 
-W-029. [Eight defaults verified](RESULT.md#december-25-caller-reconciliation-and-separate-restrictions). Correlate bridge identities at replacement and SMTP sources on natural events. W-034 has separate HTTP and SMTP proposals.
+W-029. [Eight defaults verified](RESULT.md#december-25-caller-reconciliation-and-separate-restrictions). [Current bridge identities checked](RESULT.md#evening-caller-and-handoff-checks). Verify the Kuma status replacement and correlate rare callers with natural events. W-034 has separate HTTP and SMTP proposals.
 
 W-035. [Authenticated delivery and timer recovery passed](RESULT.md#w-035-checker-activation).
 Aaron to review the first scheduled run December 28 at 10:15 CST.
@@ -56,7 +73,8 @@ W-038 [installed and read back](RESULT.md#w-038-sender-installation). Include th
 W-037 closed. Keep the Windows DHCP drift check. No replay.
 
 W-036. [Subjects verified](RESULT.md#w-036-subject-verification). Preserve the namespace and existing assignments.
-W-042 can map image qualification and recovery independently.
+W-042. Use the Nautobot recovery sequence after release selection.
+W-029. [Both NTP handoffs passed](RESULT.md#evening-caller-and-handoff-checks) locally. Check the next attributable SMTP event and coordinate inactive pairing with W-018.
 
 ## Standing limits and handoffs
 
@@ -76,7 +94,7 @@ Link proof back to each requesting owner for independent acceptance.
 | W-022 | AC-002 | Resolved | [Solo delivery, attendance and silence verified](RESULT.md#w-022-solo-delivery-qualification). Evidence returned to W-021 and W-023. Preserve shared delivery risk and independent recovery requirements. |
 | W-026 | AC-003 | Resolved | [Initial startup failed](RESULT.md#svmf-reboot-and-recovery). [Automatic guarded return passed](RESULT.md#december-22-automatic-backend-return). Retain the local tag and immutable service pin. |
 | W-027 | AC-003 | Resolved | [Verified removal](RESULT.md#svmf-reboot-and-recovery) before reboot and absence after recovery. |
-| W-028 | AC-005 | In progress | [Standing reminders](RESULT.md#standing-reminders) verified. [W-040 retirement verified](RESULT.md#w-028-december-21-retirement). [December 22 reminder retired](RESULT.md#w-028-preferred-retirement). The December 25 inventory contained only seven upcoming checks. The older test was absent. Its disposition is unknown. Review ownership only if it reappears. |
+| W-028 | AC-005 | In progress | [Standing reminders](RESULT.md#standing-reminders) verified. [W-040 retirement verified](RESULT.md#w-028-december-21-retirement). [December 22 reminder retired](RESULT.md#w-028-preferred-retirement). The temporary W-008 recovery check-in was verified and retired on early restoration. All seven other definitions remained. The older test was absent. Its disposition is unknown. Review ownership only if it reappears. |
 | W-029 | AC-004 | In progress | [Source inventory](RESULT.md#w-029-consumer-inventory) and [eight host mail checks](RESULT.md#w-029-fleet-mail-cross-check) recorded. Use the confirmed NTP aliases. The direct .51 entry remains stale. Notification owns the [consumer inventory](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#fleet-migration-tracking). Reconcile source and authorized usage evidence for ports 8000 and 8025, including rare jobs and internal dependencies. Close when every consumer has an owner, transport, evidence and migration or exception reference. W-045 owns Android. Check [historical bridge use](RESULT.md#w-029-caller-follow-up). Return separate HTTP and SMTP migration evidence to W-034. |
 | W-032 | AC-004 | In progress | [Read-only assessment](RESULT.md#read-only-boundary-assessment) complete. Notification and Network to reconcile source controls, switch isolation and W-033 client needs before selecting changes. Close on accepted protection or documented exceptions and evidence that existing SMTP clients and downstream delivery remain compatible. |
 | W-033 | AC-004 | In progress | [Client groups](RESULT.md#client-decisions) reviewed offline. [Both Pi-hole controlled routes passed](RESULT.md#w-040-preferred-deployment). Server Configs to reconcile effective per-user routes, source controls and overrides with W-029 and W-032. Migrate only after settings are qualified and separately approved. Verify fresh installs, existing mail routes and receipt or record explicit exceptions. |
@@ -91,7 +109,7 @@ Link proof back to each requesting owner for independent acceptance.
 | W-042 | AC-001 | In progress | [Nautobot assessment](../../../homelab-server-configs/Nautobot/docs/ROADMAP.md#w-042-application-update-assessment) complete. Per-choice alerts passed offline checks. Nautobot owns release qualification, approval, deployment and rehearsed recovery. W-015 owns transport. |
 | W-043 | AC-006 | Complete | Notification owns the [Discord evidence adapter](RESULT.md#w-043-discord-evidence). Qualified recent and historical reads under two limited exceptions. Returned four channel matches to W-036. |
 | W-044 | AC-007 | In progress | High. Notification reconciled [four cases](RESULT.md#w-044-delivery-evidence). Verify [safe recovery decisions](PLAN.md#w-044-delivery-uncertainty) with each owner. |
-| W-045 | AC-004 | Open | Notification and Aaron, high. [Android HTTP access](RESULT.md#w-045-android-access) blocks W-034 HTTP retirement. Qualify [full administration](RESULT.md#w-045-full-management-qualification) over HTTPS on local Wi-Fi only, restricted sources, normal sends and scheduling. Return evidence to W-029 and W-034. |
+| W-045 | AC-004 | In progress | Notification and Aaron, high. [Android HTTP access](RESULT.md#w-045-android-access) blocks W-034 HTTP retirement. Qualify [full administration](RESULT.md#w-045-full-management-qualification) over HTTPS from VLAN 1 only, normal sends and scheduling. Return evidence to W-029 and W-034. |
 
 ## Contact evidence
 
@@ -138,7 +156,7 @@ Stop before a real message or dashboard change.
   "last_reconciled": "2026-12-25",
   "next_action": "W-029",
   "blocked_by": [
-    "W-034 HTTP retirement needs W-045 Android administration over local Wi-Fi HTTPS and complete caller coverage. SMTP separately needs W-039 route and continuity evidence."
+    "W-034 HTTP retirement needs W-045 Android administration over Default LAN HTTPS and complete caller coverage. SMTP separately needs W-039 route and continuity evidence."
   ],
   "decisions": [],
   "reviews": [

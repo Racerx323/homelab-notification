@@ -45,6 +45,29 @@ def check_access():
     require(get('configs/config/tokens?config=prd&project='+PROJECT)['tokens'] == [])
 
 
+def issue_ntp():
+    """Issue both sender secrets in their existing store. No host or proxy writes."""
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    check_access()
+    def inventory():
+        return set(json.loads(run(['doppler', 'secrets', '--only-names', '--json', *CONFIG])))
+    original = inventory()
+    keys = ('NTP_RELEASE_51_PASSWORD', 'NTP_RELEASE_50_PASSWORD')
+    require(original.isdisjoint(keys))
+    values = {key: secrets.token_urlsafe(36).encode() for key in keys}
+    require(len(set(values.values())) == 2 and all(len(v) == 48 for v in values.values()))
+    expected = original.copy()
+    for name in keys:
+        require(inventory() == expected)
+        print(name, 'first issuance started', flush=True)
+        run(['doppler', 'secrets', 'set', name, '--no-interactive', *CONFIG], values[name])
+        expected.add(name)
+        require(inventory() == expected)
+        require(secrets.compare_digest(run(['doppler', 'secrets', 'get', name, '--plain', *CONFIG]), values[name]))
+        print(name, 'custody verified', flush=True)
+    check_access()
+
+
 def main(record):
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     path = Path(record)
@@ -76,4 +99,9 @@ def main(record):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    if sys.argv[1:] == ['--issue-ntp']:
+        issue_ntp()
+    elif len(sys.argv) == 2:
+        main(sys.argv[1])
+    else:
+        raise SystemExit('expected one approved operation')

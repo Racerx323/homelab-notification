@@ -1117,6 +1117,22 @@ separate activation decisions.
 
 #### Replace the Apprise sidecar certificate
 
+For the exposed wildcard transition use the
+[attended renewal controller](../scripts/renew_sidecar.py) with the
+reviewed fleet identity record, a new private snapshot path and
+`preview`. It verifies the canonical predecessor and reads the three
+`CADDY_TLS_NEXT_*` values through the fleet helper. The canonical
+entries still identify the excluded predecessor. Keep the snapshot
+private. Use `activate` once with the reviewed inputs after approval.
+Use `verify` for independent proxy readback only. The controller needs
+the sibling Server Configs Webmin scripts and the fleet workstation
+dependencies. Hold on any drift or uncertainty. Never retry activation
+or restore the exposed key. If startup fails, inspect the selected pair,
+guard and container state over SSH before authorizing repair.
+
+For other renewals confirm which configuration contains the approved
+replacement before using the manual steps below.
+
 Aaron renews the Sectigo `*.local.theama.co` wildcard. Notification owns
 its replacement on svmf and must verify expiry coverage on port 8443.
 Include the sidecar in every renewal from first installation onward.
@@ -1165,7 +1181,7 @@ at `10.1.3.83:8443` and membership in `notify-network`. Stop on drift.
    `/run` with data and config directories owned by 65532:65532, mode
    0700. Leave the running service's storage alone. Call
    [validate_sidecar.py](../scripts/validate_sidecar.py)
-   as `validate(image, runtime, name, directory=attempt)` with the
+   as `validate(image, runtime, name, directory=attempt, authenticated=True, auth_directory="/etc/apprise-sidecar/auth")` with the
    installed image ID, fresh runtime path and unique validation name.
    It runs `caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile`
    as 65532:65532 without networking, capabilities or new privileges.
@@ -1176,9 +1192,9 @@ at `10.1.3.83:8443` and membership in `notify-network`. Stop on drift.
    `capture_cid(image)` before `sudo systemctl stop apprise-sidecar.service`.
    Require `wait_removed(cid, deadline)` within the approved monotonic
    deadline. Hold on uncertain removal. Keep the guard, Apprise and
-   Mailrise running. While stopped, rename the old `certs/current` into
-   protected backup storage outside the mount on the same filesystem.
-   Rename the validated directory into its place. Recheck ownership,
+   Mailrise running. While stopped, atomically exchange the validated directory
+   and `certs/current` on the same filesystem. Retain the predecessor
+   in protected storage outside the mount. Recheck ownership,
    modes and pair identity before `sudo systemctl start apprise-sidecar.service`.
    Verify active state, new container identity, image, mounts, guard and
    restricted listener. A file change alone does not reload Caddy.
@@ -1471,6 +1487,18 @@ See [the project overview](../README.md) and
 [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for additional guidance.
 
 ## Candidate HA authentication
+
+For W-045 use [the mobile candidate](../scripts/mobile_candidate.py)
+with the [VLAN 1 decision](../../changes/2026-12-19-fleet-notification-security/RESULT.md#w-045-default-lan).
+The mobile site listens on both proxy VIPs and node addresses. It trusts
+Default LAN IPv4 (10.1.0.0/22) and IPv6 (fd36:5aa8:6971:1::/64) for full administration
+over HTTPS without a login. Verify source preservation and exclusion of
+other VLANs, VPNs and translated traffic before publishing the A and AAAA records.
+Each proxy still authenticates to the backend with its own account. A mobile marker must never select an existing probe or sender
+handler. Run the disconnected transport and boundary tests before
+preparing an operation. The disconnected transport test needs NET_ADMIN
+in its rootless container to assign test IPv6 addresses on loopback.
+Keep networking disabled. Neither test grants permission to switch DNS.
 
 W-030 deployed this profile on svmf. The [authenticated sidecar](../templates/apprise-authenticated.Caddyfile)
 keeps the existing source, method, URI and TLS restrictions. Each proxy's

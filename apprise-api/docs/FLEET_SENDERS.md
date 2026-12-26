@@ -183,14 +183,53 @@ and [Kuma namespace isolation](../../../homelab-monitoring-observability/uptime-
 before activation. Preserve direct HTTP loopback for the Netdata release
 checker and container updater. Review LAN HTTP separately from SMTP.
 
+## Proposed listener restrictions
+
+The [HTTP](../proposals/restrict-http.nft) and [SMTP](../proposals/restrict-smtp.nft)
+tables are independent, inactive candidates for SVMF. Keep them out of
+the default build until [W-034](../../changes/2026-12-19-fleet-notification-security/RESULT.md#w-034-isolated-ingress-checks)
+accepts each migration. Recheck eth0, podman1, the bridge subnet, host
+publications and actual relay sources on rebuild or failover. IPv6 relay
+is currently unpublished. Adding it needs verified source selection.
+Preserve local output, direct internal traffic and the 8443 backend table.
+Recover only the affected table from its admission snapshot.
+
+For SMTP acceptance, compare actual source addresses with the seven
+remote entries, including after proxy role movement. Verify the local
+host and Munin loopback separately. Require a greeting and clean QUIT
+for reachability, then correlate authorized relay submission and expected
+destination receipts separately. Preserve explicit Mailgun routing,
+cron, SMART, package and Pi-hole reporting. Check Kuma TCP monitoring.
+Deny unlisted LAN, direct bridge and unpublished IPv6 paths. Stop on
+unexplained traffic or lost reporting, restore only the SMTP table and
+repeat the checks. HTTP migration has its own evidence and schedule.
+
 ## NTP credential handoff
+
+For an approved first installation only, run
+`python3 -IB apprise-api/scripts/stage_fleet_credentials.py --issue-ntp`
+from the Notification root with exclusive access to the sender project.
+Both names must be absent. This writes to the protected store only.
+On interruption reconcile the names and custody before any further action.
+Never rerun after issuance or use this path for rotation.
 
 W-018 uses [paired admission](../scripts/pair_sender.py) with ntp51 then
 ntp50. The existing sender project owns NTP_RELEASE_51_PASSWORD and
 NTP_RELEASE_50_PASSWORD. Require distinct 48-character values from the
 approved first issuance. Compare against the matching protected host file
 over pinned SSH. Only the verifier enters the paired controller.
-Use a separate reviewed inactive scope for each. Stop on partial staging.
+Review each host separately. While the Caddy stream is inactive with no
+selected scope, the host-only ready, deposit and check operations can run
+before selecting the paired proxy operation. Require the installed checker
+and unit to have no reference to the new credential at deposit. Use
+`ready` for admission, then
+`pair_sender.py deposit OUTER_DIGEST CODE_DIGEST ntp51` with the reviewed
+operation identities. Supply ntp50 for the second host. This checks the
+host, current boot and idle checker before creating the sender file once.
+Run `check` after each deposit. For `stage`, bind the current outer runner
+and coordinator to each selected proxy scope and repeat `check`. An
+inactive stream never permits verifier installation. On a lost reply,
+inspect the target and use `check` only. Stop on partial staging.
 Never regenerate a missing half or reuse the other host's credential.
 Do not activate either sender until the replacement route passes on both
 proxies and the VIP. Proposed accounts carry no staging authority.

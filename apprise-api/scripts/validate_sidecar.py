@@ -68,7 +68,7 @@ def authenticated_unit(template):
     return template.replace(certs, certs + " --volume /etc/apprise-sidecar/auth:/run/apprise-auth:ro")
 
 
-def validate(image, runtime, name, directory="/etc/apprise-sidecar", *, authenticated=False):
+def validate(image, runtime, name, directory="/etc/apprise-sidecar", *, authenticated=False, auth_directory=None):
     """Call after admission. Caller owns the grant, cleanup and final readback."""
     command = [
         "podman", "run", "--rm", "--name", name, "--pull=never", "--network=none",
@@ -83,7 +83,7 @@ def validate(image, runtime, name, directory="/etc/apprise-sidecar", *, authenti
     ]
     if authenticated:
         position = command.index("--entrypoint")
-        command[position:position] = ["--volume", f"{directory}/auth:/run/apprise-auth:ro"]
+        command[position:position] = ["--volume", f"{auth_directory or str(directory) + '/auth'}:/run/apprise-auth:ro"]
     try:
         result = subprocess.run(command, stdin=subprocess.DEVNULL,
                                 capture_output=True, timeout=60)

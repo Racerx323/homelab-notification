@@ -14,7 +14,8 @@ def handoff(account, read_source, read_sender, first, second):
     if not (stat.S_ISFIFO(left.st_mode) and stat.S_ISFIFO(right.st_mode)) or os.path.samestat(left, right):
         raise PermissionError('expected separate pipes')
     password = read_source()
-    if not re.fullmatch(rb'[!-~]{24,72}', password) or not secrets.compare_digest(password, read_sender()):
+    pattern = rb'[!-~]{48}' if account.startswith('ntp-release-') else rb'[!-~]{24,72}'
+    if not re.fullmatch(pattern, password) or not secrets.compare_digest(password, read_sender()):
         raise PermissionError('sender custody mismatch')
     verifier = bcrypt.hashpw(password, bcrypt.gensalt(rounds=12))
     if not bcrypt.checkpw(password, verifier):

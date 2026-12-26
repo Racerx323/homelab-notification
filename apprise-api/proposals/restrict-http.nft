@@ -1,0 +1,11 @@
+# Inactive W-034. Preserve local output and direct podman1 backend traffic.
+add table inet apprise_http
+delete table inet apprise_http
+table inet apprise_http {
+    chain before_publication {
+        type filter hook prerouting priority -310; policy accept;
+        iifname "lo" return
+        iifname != "podman1" ip daddr 10.89.0.0/24 tcp dport 8000 counter drop
+        fib daddr type local tcp dport 8000 counter drop
+    }
+}

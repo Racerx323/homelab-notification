@@ -1257,168 +1257,24 @@ for these four cases. Keep W-044 open until the owners verify handling or
 Aaron accepts an explicit exception. W-045 and W-046 cover failures before
 a submission exists. No production action, send or retry authorized here.
 
-## W-040 installed profile verification
+## Standby enrollment history
 
-December 20. [Foundation W-001](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/RESULT.md#december-20-paired-verification)
-verified both hosts over pinned SSH. The mail configuration fits the
-legacy input expected by the [offline profile](../../../homelab-server-configs/msmtp/docs/PIHOLE.md).
-Do not deploy it yet. Neither host can currently enforce the guarded
-Needrestart schedule. Foundation W-002 owns that prerequisite.
+W-040 passed controlled delivery after resolving the guard dependency.
+The original unsuccessful preparation remains consumed. Keep the
+scheduled check distinct from attribution of a natural report.
+The published links preserve preparation, deployment and recovery.
 
-| Path | Verified on both hosts | Required disposition |
-| --- | --- | --- |
-| msmtp | Installed 1.8.23 binary matched local package checksum. Sbin sendmail links resolve to it without package ownership, diversion or observed alternative. Only standby has the lib link. No msmtpd unit. AppArmor profile present, module reports disabled. | Preserve links and package set. Do not depend on profile enforcement or install an additional MTA. Recheck after package or confinement changes. |
-| Accounts | Active directives matched the expected legacy order and protected lookup exactly. System configuration and aliases root-owned 0644. Secret directory 0750 and file 0640 under the expected group with only pi explicitly listed. No extended access ACL on checked paths or standard user overrides found. | Retain reader permissions and named Mailgun. No lookup executed or credential read. Switch default and both aliases only with consumer corrections. External callers must explicitly select Mailgun. |
-| Webmin | Mail system 3. Configured PATH resolves to msmtp through sendmail on both. One external package recipient, action 2. | Change only sched_email to the fleet report address. Preserve root ownership, group ID 2, mode 0600, TLS settings, schedule and action. Runtime invocation and receipt remain open. |
-| Needrestart | One root job per host, expected filename and command, legacy recipient and sendmail invocation. No fleet observer. | Qualify 2712 list-only and actual guard limits. Preserve a single 05:30 job and failure capture. No mail frontend addition. |
-| APT and system mail | Pager, text, root email, listchanges and separate post-invoke hook. Sudo compiled sbin mailer, mail_badpass and no observed mailer override. Root and fallback aliases match the legacy shape. | Change APT report recipient. Direct root failures and other local reports through fleet aliases. Preserve suppression. Do not provoke failures or run package jobs. |
-| SMART | One registered NVMe, matching mailer and explicit report destination, no startup test. | Preserve named apprise and device policy. Verify actual delivery separately. |
+## [W-040 installed profile verification](https://github.com/Racerx323/homelab-notification/blob/415219aaf36ca87e5b393c578d694dcc04c73479/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-installed-profile-verification)
 
-The bounded local script and service scan identified the two known
-direct senders. It cannot exclude dynamic recipients or prove runtime
-selection. Verify effective sender context before cutover. No credential
-evaluation, test mail or deployment occurred. Use the [serial plan](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/PLAN.md#serial-remediation-and-recovery-proposal)
-and retain the W-033 return after both real delivery reviews.
+## [W-040 standby package](https://github.com/Racerx323/homelab-notification/blob/415219aaf36ca87e5b393c578d694dcc04c73479/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-standby-package)
 
-## W-040 standby package
+## [W-040 standby preparation stop](https://github.com/Racerx323/homelab-notification/blob/415219aaf36ca87e5b393c578d694dcc04c73479/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-standby-preparation-stop)
 
-December 20, 2026. W-008 supersedes the earlier controller hold for
-pihole00 only. Server Configs owns the [attended transaction](../../../homelab-server-configs/msmtp/docs/PIHOLE.md#w-040-standby-transaction).
-Aaron authorized preparation only. No host contact or real delivery.
-No dependency, Webmin access, update policy, SMART or DNS change.
+## [W-040 standby deployment](https://github.com/Racerx323/homelab-notification/blob/415219aaf36ca87e5b393c578d694dcc04c73479/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-standby-deployment)
 
-The original in-memory exercise could not establish backup integrity,
-ownership, interruption recovery or protection against repeat deployment.
-Use the existing disposable mail lab for those questions and stop at
-file and envelope checks. Keep the separate Bookworm lab for systemd.
+### [Retained review](https://github.com/Racerx323/homelab-notification/blob/415219aaf36ca87e5b393c578d694dcc04c73479/changes/2026-12-19-fleet-notification-security/RESULT.md#retained-review)
 
-- Networkless Podman with synthetic legacy files and a substituted kernel
-  release exercised the actual prepare, apply, verify and recover paths.
-  All nine prefixes from zero through eight replacements restored originals
-  or absence, including root group 2 mode 0600 for Webmin. Wrong boot,
-  bad receipt, unexpected mode, alternate cron symlink, concurrent edit
-  and replay refused. Preferred simulation remains profile-only.
-- Local SMTP capture with Debian 13 msmtp verified fleet routing, explicit
-  SMART, cron, reports, failure handling and the named external account
-  selection with a dummy secret. No external transport exercised.
-- Observer suite passed 25 tests. Isolated Debian 12 systemd 252.39
-  exercised the guarded schedule command with a substitute scan and file
-  mail sink. Healthy was silent, pending produced one report and exit 7
-  produced one direct failure plus cron diagnostics. Guard recovery and
-  cleanup passed. Neither lab proves target behavior.
-
-Notification retains the private W-040 reference
-`pihole-w040.fP5V9aZH` for candidate verification and recovery through
-acceptance and explicit retirement review. It contains no original host
-mail files. The helper renders recipient edits on the admitted standby.
-Require fresh local comparison and recheck absence, parents, metadata,
-effective sender context, package state, pair health and recovery before
-the switch. Hold on drift. Runtime consumption, actual delivery and DNS
-continuity require separate live evidence. W-040 retains those checks
-before Foundation W-011. Return both host results to W-033. W-044 owns
-uncertain delivery handling. No reminder is due before deployment.
-
-## W-040 standby preparation stop
-
-December 20 CST. Aaron approved the reviewed first package for attended
-pihole00 enrollment and conditional recovery. Console coverage confirmed.
-Two local quoting failures occurred before remote staging. Checked the
-archive and both parsers and used one argument vector for the transfer.
-All 11 runtime files verified on standby. Boot continuity, 0/4 standby
-and 4/4 preferred VIPs, services, memory, package window, SMART and mail
-baseline checks passed. The five-minute Munin APT entry has no enabled
-plugin. Both direct resolvers and VIP passed UDP and TCP checks. HTTPS
-checks passed on both families. All 34 paths passed before and after.
-
-Prepare rejected the full APT file before writing a backup. No apply,
-recovery, producer, test, restart or peer write. The old job remains.
-The original inventory filtered five active lines out of nine. Treat
-this as an assessment defect. No evidence of an operator change.
-The revised check binds the exact nine lines. The lab verified only the
-recipient changes, rejected changed news selection and an extra directive,
-and restored all nine prefixes. The original guard tests still cover
-unchanged runtime sources. Native prepare, application, rollback if
-needed and delivery remain unproved.
-
-Server Configs owns the protected first runtime and empty host state
-under the [successor procedure](../../../homelab-server-configs/msmtp/docs/PIHOLE.md#december-20-preparation-stop).
-Keep the first runtime through explicit retirement. Notification retains
-private receipts under `pihole-w040-live.6GPC3Myu` and the corrected
-candidate under `pihole-w040b.oCXcqlIW` through acceptance and explicit
-retirement. No active observation or reminder is due. Schedule the
-waking review only after a successful switch. Preserve W-011 hold.
-
-## W-040 standby deployment
-
-December 20, 2026, 16:25 CST. Aaron approved the corrected standby
-package, reconciliation, empty state removal, ordinary scheduled
-notifications and conditional recovery. Console coverage confirmed.
-Both archives matched their review identities. The original staged
-runtime matched the first manifest. Retained it unchanged. Removed
-only the empty verified state directory. Staged all 11 corrected
-runtime files separately and verified them. Rechecked the admitted
-boots, role, package window, capacity, SMART and full mail settings.
-
-Verified the protected backup receipt, seven input files and missing
-helper directory before one apply. All eight installed identities and
-permissions passed. The 2712 list-only profile and fleet recipient
-changes preserved the other APT settings, direct Webmin configuration,
-07:51 action 2, automatic update timers, SMART hook and sendmail links.
-No credential evaluation, test send, service restart or recovery.
-The preferred node received no changes.
-
-- All 34 DNS and HTTPS checks passed before, around and after the switch.
-  Preferred held four VIPs and standby held none. Both remained healthy.
-  These samples cover HTTPS endpoints, not authenticated browser sessions.
-- Cron logged a reload and one guarded 05:30 job remains. The installed
-  non-producing diagnostic passed with KSTA 1, 31,948,800 bytes peak,
-  zero swap and no residual transient units. The producer was not forced.
-- Notification retains private reference `pihole-w040b-live.Ar742iks`
-  for admission, execution, native checks and reminder receipt. Server
-  Configs retains both protected runtimes and /var/lib/pihole-w040
-  originals and diagnostic through acceptance and explicit retirement.
-  Execution consumed. Never replay the operation.
-
-### Retained review
-
-Aaron to resume Codex December 21 at 08:15 CST after both scheduled
-events. No console attendance needed. Persistent journal and prior
-daily job records support this interval. Apprise accepted one check-in
-through the approved destinations. Definition, capacity and exact UTC
-occurrence verified. Delivery remains unconfirmed. If missed, check
-retained records promptly, record gaps and await the next natural event.
-Use the [reminder procedure](../../supervision/README.md#timed-operator-check-ins)
-to reconcile scheduler and Discord before cleanup. The reminder cannot
-resume Codex. Continue read-only verification within scope. No job replay,
-test or preferred change. Keep W-011 held until standby acceptance.
-
-## W-040 December 21 review
-
-**Partial. Standby delivery not accepted.** Notification returned the
-[hold to Foundation W-011](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-standby-delivery-decision).
-December 21, 2026 CST. Pinned SSH confirmed standby and relay identities.
-Both resolvers returned the expected standby A and AAAA records over
-IPv4 and IPv6 in eight current lookups. These do not establish continuous
-DNS health during the jobs.
-
-| Event | Evidence | Limit |
-| --- | --- | --- |
-| Needrestart 05:30 | Cron launched the guarded producer at 05:30:01. The transient unit finished and deactivated successfully. No residual guard directory. | The failure text in the cron command is conditional. No retained producer receipt or attributable SMTP result. Five shared Apprise successes and five Discord posts cannot identify this sender. |
-| Webmin 07:51 | Cron invoked the update job at 07:51:01. The session closed at 07:51:05. Action 2 and the fleet recipient were present. | No job exit or report decision established. No Mailrise or Apprise entries in the 07:50–08:01 window and no matching Discord post. |
-| Check-in 08:15 | Unchanged receipt fields, one successful scheduler run at the expected due time, no next occurrence or competing run. One Discord DNS check-in at 08:15:00 matched the receipt. | Routine channel delivery confirmed. Human reading and other destinations unverified. [W-028 verified retirement](#w-028-december-21-retirement) after this review. |
-
-Mailrise logged one unconfigured legacy recipient at 05:30:05. It
-matched neither standby fleet route. No sender was identified. W-034
-owns source attribution from existing records before listener changes.
-Do not assign the rejection to either Pi-hole by timing alone.
-
-W-040 remains open. At the next naturally generated report, correlate
-the producer decision, SMTP result, relay and destination separately.
-A quiet run cannot qualify delivery. SMART, APT and failure routes
-remain unobserved here. No replay, send, scheduler edit or host change.
-Notification retains private markers and readback under
-`pihole-w040-review.PQ81lLgO` through delivery disposition and W-028
-retirement. Preserve the original creation receipt.
+## [W-040 December 21 review](https://github.com/Racerx323/homelab-notification/blob/415219aaf36ca87e5b393c578d694dcc04c73479/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-december-21-review)
 
 ## W-028 December 21 retirement
 
@@ -1552,26 +1408,10 @@ installed GUI and transport, then reconcile a labeled report with the
 relay and destination. Keep scheduled report and cron failure evidence
 separate. The offline review did not contact Webmin or send a message.
 
-## W-040 standby access hold
+## [W-040 standby access hold](https://github.com/Racerx323/homelab-notification/blob/415219aaf36ca87e5b393c578d694dcc04c73479/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-standby-access-hold)
 
-December 21, 2026, 11:30 CST. **Live checks blocked before submission.**
-The shell could not resolve the standby or relay names and denied the
-standby SSH socket before connection. The isolated browser tab request
-required unavailable tool approval. No login or send occurred. Discord
-history was readable but there was no new submission to correlate.
-The [prior Needrestart test](#w-040-controlled-needrestart-report) stands.
-The [offline checks](#w-040-offline-qualification) cover failure output
-and representative envelopes only. Neither a service outage nor a failed
-delivery was established.
-
-Resume with existing access from a network-enabled workstation session.
-Verify the standby identity and current routes before sending. Use the
-[Webmin form](../../../homelab-server-configs/msmtp/docs/PIHOLE.md#webmin-mail-transport-check)
-and a distinct labeled cron diagnostic. Correlate each with the relay
-and destination. Distinguish a synthetic MAILTO submission from an
-observed daemon-generated diagnostic. Do not force an update or a scan
-failure. Keep package reporting separate. Reconcile ambiguous results
-before retrying. [Foundation W-011 remains held](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-standby-access-hold).
+The initial connection failure occurred before submission. The
+[standby decision](#w-040-standby-routing-decision) supersedes that hold.
 
 ## W-040 standby routing decision
 
@@ -1614,15 +1454,7 @@ available. Keep SMART, APT and other unobserved consumers separate.
 Notification retains private timing, routing and continuity markers in
 `w040-live.GzHiW6RM` until both host reviews and W-033 disposition.
 
-## W-040 preferred handoff
-
-December 21. [Foundation W-011](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-preferred-guard-acceptance)
-accepted native guard enforcement. Cold return remains with W-016.
-Server Configs can qualify mail without interrupting either peer. Check
-the preferred original /etc/cron.d/needrestart, both sendmail paths,
-aliases, APT and Webmin producers. Preserve SMART and external Mailgun
-routing. Prove exact recovery and one job under the [Pi-hole procedure](../../../homelab-server-configs/msmtp/docs/PIHOLE.md).
-The standby installer excludes preferred. No preferred deployment approved.
+## [W-040 preferred handoff](https://github.com/Racerx323/homelab-notification/blob/415219aaf36ca87e5b393c578d694dcc04c73479/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-preferred-handoff)
 
 ## W-041 Pi 4 notification still active
 
@@ -1671,82 +1503,15 @@ receipt is claimed. Storage retains private Pi 4 inspection, decision,
 backup and readback evidence through the next hook upgrade or reversal.
 The underlying JMicron log interpretation remains a storage question.
 
-## W-040 preferred qualification
+## [W-040 preferred qualification](https://github.com/Racerx323/homelab-notification/blob/415219aaf36ca87e5b393c578d694dcc04c73479/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-preferred-qualification)
 
-December 21. Server Configs qualified the
-[preferred transaction](../../../homelab-server-configs/msmtp/docs/PIHOLE.md#preferred-transaction)
-after standby delivery and [native guard acceptance](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/RESULT.md#w-011-preferred-guard-acceptance).
-The earlier preferred test copied files directly. It could not verify
-that the real installer would restore the old cron name after interruption.
-The shared standby helper now requires explicit preferred selection,
-binds receipts to host, boot and kernel and handles a removed file.
+The preferred installer qualified restoration of the prior job name
+after interruption. See the [current procedure](../../../homelab-server-configs/msmtp/docs/PIHOLE.md#preferred-transaction)
+and [deployment result](#w-040-preferred-deployment). Retain the private
+December 21 review archive through enrollment closeout. The scheduled
+launch alone cannot establish natural delivery.
 
-Read-only inspection of j1-svpihole0 confirmed one legacy 05:30 job,
-the 2712 kernel, the expected account directives and alias shape,
-APT news to root, Webmin action 2 at 03:57 and the SMART hook.
-The msmtp binary matched its package. Webmin and crontab search paths
-resolve to msmtp. Sudo uses the sbin mailer. There is no lib link.
-The first Webmin check used the general configuration. The mailboxes
-configuration confirmed selector 3. Munin cron explicitly uses root,
-so its diagnostics will follow the failure alias. No conflicting external
-caller appeared in the inspected paths. Dynamic callers remain possible.
-No credential contents were read or password lookups executed on the host.
-
-The [network-isolated suite](../../../homelab-server-configs/msmtp/tests/pihole_offline.py)
-exercised the nine preferred changes at ten recovery boundaries, including
-the gap between filenames. It restored originals, metadata and prior
-absence. Wrong host, boot drift, conflicting files, concurrent edits and
-replay were rejected. Standby passed nine boundaries. Pi 4 regression
-passed. Local SMTP envelopes covered reports, failures, aliases and SMART.
-Explicit Mailgun selection used a dummy credential in pretend mode.
-
-This qualifies the transaction against the inspected layout. No host
-writes, live sends or deployment occurred. Server Configs retains the
-private December 21 preferred inspection and test receipts through
-enrollment review. Review the exact bundle, pair, original files and
-quiet window before seeking deployment approval. After deployment check
-the installed guard, one loaded job, actual routes and delivery. Preserve
-the separate natural report review. W-016 does not block this mail change.
-
-## W-040 preferred release review
-
-December 21, 2026 CST. Server Configs prepared one preferred-only
-candidate for j1-svpihole0. Both Pi-holes share the
-[fleet target](../../../homelab-server-configs/msmtp/docs/PIHOLE.md#fleet-target).
-Compared with the deployed standby bundle, only the transaction helper
-changed among the eleven runtime sources. The live standby account,
-aliases, policy, reporter, guard, cron file and SMART hook matched the
-seven shared outputs by content. Webmin and APT report recipients
-matched. Keep maintenance times staggered. Preferred retires the old
-cron name and installs the same guarded 05:30 job. No new local link.
-[Foundation W-005](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/WORK.md#mail-frontend-convergence)
-retains package ownership on both hosts. Caddy cold start remains independent.
-
-At 15:29–15:31 both pinned hosts had stable boots, active services,
-successful sync results and expected four/zero ownership. Direct and
-shared dual-stack DNS and HTTPS passed. No conflicting writer appeared.
-Webmin runs at 03:57 and 07:51, and the next APT timers were after 21:00.
-The initial default SSH account failed. The documented pi account worked.
-A quoting error interrupted the first writer check. A clean read confirmed
-the writer and baseline results. Repeat admission at execution.
-
-The private December 21 W-040 preferred review archive binds the
-preferred baseline, runtime list and execution review. Server Configs
-retains it with the inspection receipts through acceptance and recovery
-review. Foundation verification passed before and after sealing for 21
-manifest entries. The verifier checks provenance and integrity. It cannot
-establish live safety or delivery. Reviewed phase commands invoke the
-bound helper with explicit preferred selection. The transaction tests
-covered interrupted recovery and all 25 guard tests passed.
-
-Aaron owns one attended deployment decision. Before staging verify the
-retained identity, console fallback, both peers, current boot continuity
-within the operation, originals and at least 30 minutes clear of writers.
-Follow the [transaction and recovery procedure](../../../homelab-server-configs/msmtp/docs/PIHOLE.md#preferred-transaction).
-Check one loaded job, guard diagnostic, protected external mail,
-Webmin, Needrestart and cron submission, relay and receipt. Reconcile
-uncertain delivery before retry. Return evidence to W-005 and W-033.
-Natural reports remain event-triggered. No host changes or sends occurred.
+## [W-040 preferred release review](https://github.com/Racerx323/homelab-notification/blob/415219aaf36ca87e5b393c578d694dcc04c73479/changes/2026-12-19-fleet-notification-security/RESULT.md#w-040-preferred-release-review)
 
 ## W-040 preferred deployment
 
@@ -2817,3 +2582,241 @@ and actual .51 then .50 Caddy verification. Five original verifiers and
 the same selected release were observed on both live edges. Neither
 sender has a staged password. W-031 registered the separate proposed
 Nautobot recurring identity. Keep all new identities inactive.
+
+## W-045 TLS qualification
+
+Both proxies still had stale neighbors for the reserved phone and both
+local resolvers returned NXDOMAIN. A stale entry cannot prove a Wi-Fi
+association. The existing authorization check terminates HTTP only.
+Exercise the same matrix over trusted TLS with mobile and backend SNI,
+including a wrong-name rejection. This can verify transport and access
+rules locally. It cannot establish Android behavior or production DNS.
+
+December 25, 15:39 CST. After Aaron reconnected and opened Android
+0.9.3, svmf saw the reserved source as reachable and the API logged
+two successful GETs including URL retrieval. The proxies still showed
+stale neighbors. This confirms current access only. The disconnected
+edge and backend checks passed trusted TLS and rejected incorrect SNI,
+wrong sources, crossed identities and disallowed methods. The substitute
+upstream cannot prove writes, scheduling or delivery. Test the dedicated
+route on both nodes before mobile DNS publication, then exercise a
+disposable configuration on the phone. Keep port 8000 available.
+
+## W-045 composed handoff
+
+The earlier test stopped at the authorization handler. The [candidate](../../apprise-api/scripts/mobile_candidate.py)
+combines the restricted IPv4 mobile site with the authenticated backend.
+The first render confused matcher and handle declarations. The first
+load exposed invalid absence matching. Restrict legacy notify and status
+handlers to unmarked requests. [Full forwarding](../../apprise-api/tests/mobile_transport.py)
+passed on isolated TLS for both proxy identities, including wrong-source
+denial, status, notification, retrieval, addition and reminder changes.
+The recorder received no credentials, cookies or mobile marker.
+It cannot prove Android writes or delivery. No production change.
+
+Prepare unique edge and backend identities and protected file mounts.
+Validate the combined configuration against the active sender inventory.
+Activate the backend first, then each proxy under HA controls. Verify
+existing senders and the mobile SNI on each proxy before the internal
+A record to the HTTPS VIP. Preserve PTR and exclude AAAA. Verify phone
+administration, scheduling, receipt and off-network denial before
+retiring HTTP. On failure preserve existing access and stop expansion.
+
+### W-045 credential and DNS handoff
+
+December 25. Aaron will provision the Android credential separately.
+Use a dedicated mobile username and supply only its password verifier
+through protected staging to both proxies. Keep the phone password
+on the device or in its protected store. Give each proxy its own
+backend secret and bind the corresponding verifier on the sidecar.
+Never forward the phone credential upstream. Require both proxy tests
+before the [DNS addition](../../../homelab-dns/Unbound/docs/host-record-deployment.md#w-045-android-administration).
+Isolated Unbound queries passed. Publication and Android acceptance remain open.
+
+## December 25 evening admission review
+
+Aaron chose phone-side creation. Supply only the dedicated verifier through
+protected staging. No mobile credential received or installed. The first
+container invocation supplied the shell twice and never ran tests. With
+the explicit shell entrypoint and networking disabled, edge and backend
+authorization, both trusted forwarding paths, rejected sources and header
+removal passed. The phone and both backend credentials remain distinct.
+
+Thirty-seven local tests passed for registry, pairing, sidecar checks,
+transaction recovery and upgrade controls. W-034 retains the [separate
+restrictions](#december-25-caller-reconciliation-and-separate-restrictions).
+Preserve the working scheduler and local management during W-008. Check
+external HTTP denial only after Android and the remaining senders migrate.
+SMTP remains dependent on natural source attribution. [Pi-hole package
+review](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/RESULT.md#december-25-evening-qualification)
+identified possible local daemon startup. Keep Munin loopback independent.
+Do not infer caller identity from a bridge address.
+
+## W-028 early recovery
+
+NTP W-008 superseded its December 28 17:30 CST check-in on December 25.
+The protected scheduler returned the exact saved definition and occurrence.
+Matched the unexecuted definition to the creation receipt before removal.
+All seven unrelated IDs remained and capacity agreed. NTP retains the
+creation and retirement receipts through [W-008 review](../../../homelab-ntp/changes/2026-12-13-serial-shm-trial/WORK.md#w-008-december-25-activation).
+The separate measurement alert was accepted and acknowledged.
+
+## Evening caller and handoff checks
+
+W-029. The three running container instances started December 22.
+The six-hour sample contained 193 API log lines. Notification POST
+address matches included 11 for the sidecar and seven for Mailrise.
+Mailrise returned no lines in that interval. This narrows the internal
+route inventory without identifying SMTP clients or resolving the
+historical gateway event. Both listener ports remained open.
+
+The NTP controller checked length before a fresh source read. Require
+exactly 48 printable non-space bytes again at the actual paired handoff.
+The updated 37-test run passed, including .51 and .50 through the offline
+coordinator on both nodes and rejection of matching 47-byte inputs.
+Kuma and Windows retain their original length policy. Rebind controller
+code for a future approved operation. No sealed input changed.
+
+## W-045 Default LAN
+
+December 25. Aaron selected HTTPS without a separate phone login
+from any wired or wireless endpoint on VLAN 1. This supersedes the
+single address, Wi-Fi-only restriction and verifier handoff. All such
+clients can administer destinations, credentials and schedules. Aaron
+will use the Apprise GUI if he wants to enable authentication. Before
+relying on that option, verify its API scope and session handling.
+The candidate strips incoming authorization and cookies.
+
+Aaron requires both address families. The mobile candidate binds the
+proxy VIPs and node addresses. Use the [Default LAN](../../../homelab-network/Ubiquiti/udm-se-ipv6-ula-configuration.md#address-plan)
+IPv4 subnet and stable IPv6 ULA /64 for client access. The sidecar
+continues to authenticate each proxy over its existing IPv4 connection.
+DNS does not enforce client identity. Check the source seen by each
+proxy and deny non-LAN access including routed or NAT paths before
+[publication](../../../homelab-dns/Unbound/docs/host-record-deployment.md#w-045-android-administration).
+
+Disconnected Caddy tests passed for two allowed addresses across the
+subnet, an adjacent denied subnet, management requests without a login,
+backend credential separation, TLS on both paths and header removal.
+Notification retains the mobile log in private renewal-review-8VqFnF6g
+through endpoint review. No live DNS, proxy, listener or GUI change.
+
+The original test covered only IPv4. Both disconnected proxy roles now
+forward the same requests from an allowed IPv6 ULA and reject an address
+from the adjacent /64. The combined Unbound zone returned the expected
+mobile and existing Apprise A and AAAA answers over both families.
+Notification retains private mobile6-EdRmtiPs through W-045 acceptance.
+No live service changed.
+
+## W-029 first issuance
+
+The protected project had neither name. Both distinct 48-character values
+passed private readback, inventory and access checks. Seven fleet tests
+passed. The issuance check refused a partial pair. Notification retains
+fleet-advance-sEIFpdCv through NTP W-018 and Caddy W-069 handoff.
+Keep the active .75 incident route intact during W-008B.
+
+## W-034 isolated ingress checks
+
+Read-only SVMF checks found IPv4 publications on 8000 and 8025, the
+podman1 subnet 10.89.0.0/24 and active loopback traffic on both ports.
+Both Caddy and Keepalived pairs were active. The first proxy owned both
+.56 VIP addresses. Both peers routed directly to the Default LAN and
+selected their individual IPv4 addresses for the protected backend.
+This cannot rule out translated or spoofed client addresses.
+
+The inactive [HTTP](../../apprise-api/proposals/restrict-http.nft) and
+[SMTP](../../apprise-api/proposals/restrict-smtp.nft) tables each loaded
+twice in a private network namespace. A disconnected peer tested twelve
+paths. Only listed IPv4 SMTP reached the local TCP stack on the two
+restricted ports. IPv6, an unlisted sender and direct bridge destinations
+were denied. All four 8443 controls reached the stack. This tested filtering
+with closed ports. No relay, real delivery, live firewall or DNS change.
+Notification retains fleet-advance-sEIFpdCv through listener review.
+
+Check actual sending addresses after VIP movement, internal forwarding
+and outstanding client migrations before either operation. Require separate
+recovery for each table. Keep HTTP in place until W-045 and the remaining
+callers have evidence. Verify mobile client sources and denial from a
+routed network before publishing either DNS record.
+
+W-029. The existing pipe tests start after host custody. Check first
+deposit, refusal to replace a file, wrong host and boot, and protected
+readback in a disposable systemd guest with the actual checker definition.
+No need to run the checker or touch either production timer.
+
+Both networkless systemd guests passed the exact host probe with
+the source-upgrade service loaded and inactive. Wrong boot, wrong host,
+short input and overwrite were rejected. Fresh deposit and independent
+readback passed. All seven fleet tests passed again. This leaves the
+live identities, two inactive proxy stages and delivery open.
+
+Eight focused tests passed with the new issuance regression. It checks
+that either existing name prevents another write.
+
+## December 25 network boundary review
+
+The earlier mobile transport test translated IPv4 clients to loopback.
+Use the same disconnected test with the real Default LAN ranges and
+VIP. Check forged forwarding headers from adjacent sources and verify
+that allowed requests cannot carry a caller-supplied proxy credential.
+Stop at the proxy boundary. This cannot establish router NAT behavior.
+
+## December 25 caller and access evidence
+
+W-045. Both disconnected Caddy roles accepted clients near opposite
+ends of the IPv4 /22 and within the ULA /64 on the actual VIP addresses.
+Adjacent IPv4 and IPv6 networks remained denied with forged forwarding
+headers. Caller credentials, cookies and the mobile marker did not reach
+the API. The test cannot establish how the gateway translates traffic.
+Require an observed routed denial and a real authorized client before
+acceptance. Preserve the existing incident route during W-008B.
+
+W-029. Read-only Pi 3 database inspection verified active monitor 5 checks
+HTTP /status and monitor 6 checks SMTP reachability every 60 seconds.
+After W-045, test the mobile HTTPS /status from Kuma with valid trust,
+preserve assignment and status-page coverage and verify normal heartbeats
+before retiring the old check. Retain monitor 6. Preserve the two NTP
+and recurring Nautobot callers, internal forwarding, local management
+and scheduled jobs pending their own migration or exception. Historical
+gateway and .12 POSTs remain unattributed. Do not replay them.
+
+W-034. All eight hosts resolved only the IPv4 Mailrise endpoint. All
+received 220 and 221 on QUIT without submitting mail. The seven remote
+sources matched the proposed set. The local service used its own address.
+Test the [independent listener criteria](../../apprise-api/docs/FLEET_SENDERS.md#proposed-listener-restrictions)
+before limiting SMTP. Notification owns fleet-advance-sEIFpdCv through
+listener acceptance. No reminder, listener, DNS or route change.
+
+## Sidecar renewal
+
+Foundation W-010. Aaron approved one attended rotation. SVMF passed native
+validation with the authenticated read-only mount. The stopped container
+was removed. Atomic exchange retained the old pair outside the mount
+under a root-only directory. A different container started on the same
+image. The guard, restricted publication, network, mounts and API and
+Mailrise invocations passed. Both proxies verified the exact ordered
+chain with their own source addresses and HTTP 200 on /status. Expiry
+is July 5, 2027 at 23:59:59 UTC. No notification sent. Notification
+retains fleet-advance-sEIFpdCv sidepre1, sideplan1 and sideact1 through
+[coordinated retirement](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/RESULT.md#december-25-sidecar-and-edge-review).
+Never restore the exposed predecessor. Both proxies verified backend
+expiry monitoring independently. Edge renewal remains separate.
+
+W-029. [Both inactive sender files matched](../../../homelab-ntp/changes/2026-12-09-source-upgrades/RESULT.md#w-018-inactive-installation).
+Both live listeners and all service schedules remain unchanged.
+
+## W-045 edge registration
+
+The [W-070 candidate](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-070-mobile-registration)
+uses the rendered Default LAN IPv4 and ULA rules. Keep direct mobile
+administration without a phone credential. Before DNS, test the selected
+backend with distinct role credentials, both nodes and both web VIPs,
+then compare real LAN traffic with routed traffic on both families.
+If translation masks the source, enforce the boundary before translation.
+Keep port 8000 through Android and Kuma acceptance, NTP and recurring
+Nautobot migration and historical caller disposition. Keep SMTP separate.
+
+## W-028 wildcard check-in
+
+[W-010](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/RESULT.md#wildcard-retirement-complete) completed December 25 before January 4. The preview matched the pending definition but expected limits at the response root. Reading the nested limits confirmed capacity. Matched the original receipt twice on the same SVMF boot before deleting only that pending one-off. Six other definitions remained unchanged. Retain fleet-dec22.XsfyJ3dS and fleet-advance-sEIFpdCv receipts through scheduler review.
